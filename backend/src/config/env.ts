@@ -28,6 +28,16 @@ function readJwtSecret(): string {
   return randomBytes(48).toString('hex');
 }
 
+/**
+ * TLS for a database on another machine: GoDaddy's managed MySQL can refuse sign-in without it.
+ * The hostname is never checked, because the platform only gives an IP address.
+ * DB_SSL=off turns TLS off; DB_SSL=no-verify keeps it but accepts any certificate.
+ */
+function databaseSsl(host: string) {
+  const mode = process.env['DB_SSL'] || (['127.0.0.1', 'localhost', '::1'].includes(host) ? 'off' : 'verify');
+  return mode === 'off' ? undefined : { rejectUnauthorized: mode !== 'no-verify' };
+}
+
 function readDatabaseConfig() {
   const e = process.env;
   if (e['DB_HOST']) {
@@ -37,6 +47,7 @@ function readDatabaseConfig() {
       database: e['DB_NAME'],
       user: e['DB_USER'],
       password: e['DB_PASSWORD'],
+      ssl: databaseSsl(e['DB_HOST']),
     };
   }
   if (e['DATABASE_URL']) {
@@ -47,6 +58,7 @@ function readDatabaseConfig() {
       database: url.pathname.replace(/^\//, ''),
       user: decodeURIComponent(url.username),
       password: decodeURIComponent(url.password),
+      ssl: databaseSsl(url.hostname),
     };
   }
   return null;

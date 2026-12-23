@@ -94,35 +94,18 @@ Errors, health problems, sign-ups, enquiries and a daily digest (about 08:00 IST
 
 Status: **not yet deployed.** The domain `greenvacations.co` currently serves a separate, older website; changing its DNS or hosting replaces that site.
 
-Application: `NODEJS-42y0ukd297` (Node 22). The platform installs `dependencies`, runs `npm run build`, then `npm start`, and provides `PORT` and `DB_*`.
+The platform installs `dependencies`, runs `npm run build`, then `npm start` on Node 22, and provides `PORT` and the `DB_*` variables. Only outbound ports 80 and 443 are open, so email must go through Resend (SMTP will not connect). The database connection uses TLS; if startup reports a certificate error, set the secret `DB_SSL=no-verify`. Preview and published copies **share one database**, so starting a preview applies migrations to live data.
 
-1. Check that a database is attached to the application.
-2. Set secrets: `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `APP_URL`, and the email transport.
-3. Zip the source without `node_modules`, `dist`, `backend/dist`, `.angular` and `.env`.
-4. Upload and publish, checking each command's options with `--help`:
+1. In Node.js Hosting, choose **Connect GitHub**, pick `manishmachha/green-vacations`, branch `main`, and import.
+2. Set secrets: `JWT_SECRET` (32+ characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `APP_URL`, `RESEND_API_KEY`, then restart.
+3. Verify on the preview address: `/api/health`, admin sign-in, one enquiry and its email, then `/sitemap.xml`.
+4. Publish when the preview is approved, then connect the domain. TLS is provided by the platform.
 
-```bash
-gddy hosting secret create --app-id NODEJS-42y0ukd297 --variant PUBLISH --help
-```
+For later releases, push to GitHub, use **Pull from GitHub**, check the preview and publish. Logs, with the app ID from `gddy hosting app list --app-type NODEJS`:
 
 ```bash
-gddy hosting source upload --app-id NODEJS-42y0ukd297 source.zip
+gddy hosting log list --app-id APP_ID --variant PREVIEW
 ```
-
-```bash
-gddy hosting source status --app-id NODEJS-42y0ukd297 --import-id IMPORT_ID
-```
-
-```bash
-gddy hosting deployment publish --app-id NODEJS-42y0ukd297
-```
-
-```bash
-gddy hosting log list --app-id NODEJS-42y0ukd297 --variant PUBLISH
-```
-
-5. Verify on the preview address: `/api/health`, admin sign-in, one enquiry and its email, then `/sitemap.xml`.
-6. Connect the domain only when the preview is approved. TLS is provided by the platform.
 
 Uploads are stored in the database because `/app` is replaced on every deploy. Back up the database before each release that adds a migration.
 
