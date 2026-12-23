@@ -1,0 +1,323 @@
+@if (error(); as err) {
+  <div class="container-page py-24"><app-error-state title="We couldn’t load this page" [message]="err.message" (retry)="load()" /></div>
+} @else if (!content()) {
+  <app-skeleton class="h-[36rem] w-full !rounded-none lg:h-[48rem]" />
+  <div class="container-page section grid gap-5 sm:grid-cols-2 lg:grid-cols-4">@for (_ of [1, 2, 3, 4]; track $index) { <app-skeleton class="h-80" /> }</div>
+} @else {
+  @for (section of sections(); track section.id; let index = $index) {
+    @let data = section.data;
+    @let config = section.config;
+    @switch (section.sectionType) {
+      @case ('hero') {
+        <app-home-hero [banners]="data.banners!" />
+      }
+
+      @case ('services') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'What we plan'" [intro]="section.subtitle" />
+          <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            @for (item of config.items; track item.title) {
+              <a [appCmsLink]="item.url" class="group block" appReveal>
+                <div class="arch arch-frame"><div class="arch media shine aspect-[3/4]">@if (item.imageUrl) { <img [src]="item.imageUrl" [attr.srcset]="item.imageUrl | srcset" sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw" [alt]="item.title" loading="lazy" /> }</div></div>
+                <h3 class="mt-4 text-2xl text-brand-900">{{ item.title }}</h3>
+                <p class="mt-1.5 text-sm text-muted">{{ item.text }}</p>
+                <span class="link-arrow mt-3">Explore <span aria-hidden="true">→</span></span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @case ('featured_destinations') {
+        <section class="panel pattern-jaali relative overflow-clip bg-sand">
+          <app-mandala class="absolute -top-28 -right-28 size-96 text-rani-600/20" />
+          <div class="section container-page relative">
+            <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Destinations'" [intro]="section.subtitle" [linkLabel]="config.ctaLabel || 'All destinations'" [linkUrl]="config.ctaUrl || '/destinations'" />
+            <div class="grid auto-rows-[20rem] gap-4 sm:grid-cols-2" [class]="data.destinations!.length === 6 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'">
+              @for (d of data.destinations; track d.id; let i = $index) {
+                <app-destination-card [destination]="d" [class.lg:col-span-2]="data.destinations!.length === 6 && i < 2" />
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      @case ('trending_destinations') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Trending destinations'" [intro]="section.subtitle" [linkLabel]="config.ctaLabel || 'All destinations'" [linkUrl]="config.ctaUrl || '/destinations'" />
+          <div class="grid auto-rows-[20rem] gap-4 sm:grid-cols-2 lg:grid-cols-4">@for (d of data.destinations; track d.id) { <app-destination-card [destination]="d" /> }</div>
+        </section>
+      }
+
+      @case ('featured_products') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Featured packages'" [intro]="section.subtitle" [linkLabel]="config.ctaLabel || 'All packages'" [linkUrl]="config.ctaUrl || '/holidays'" />
+          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">@for (p of data.products; track p.id) { <app-product-card [product]="p" /> }</div>
+        </section>
+      }
+
+      @case ('popular_tours') { <ng-container *ngTemplateOutlet="products; context: { section: section }" /> }
+      @case ('recommended') { <ng-container *ngTemplateOutlet="products; context: { section: section }" /> }
+      @case ('collection') { <ng-container *ngTemplateOutlet="products; context: { section: section }" /> }
+
+      @case ('offers') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Current offers'" [intro]="section.subtitle" [linkLabel]="config.ctaLabel || 'All offers'" [linkUrl]="config.ctaUrl || '/offers'" />
+          <div class="grid gap-5 md:grid-cols-2">@for (o of data.offers; track o.id) { <app-offer-card [offer]="o" /> }</div>
+        </section>
+      }
+
+      @case ('categories') {
+        <section class="pattern-jaali relative bg-canvas">
+          <div class="section container-page">
+            <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Ways to travel'" [intro]="section.subtitle" />
+            <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Browse holidays">
+              @for (tab of themeTabs; track tab.type) {
+                <button type="button" class="chip" [class.chip-active]="themeTab() === tab.type" [attr.aria-pressed]="themeTab() === tab.type" (click)="themeTab.set(tab.type)">{{ tab.label }}</button>
+              }
+            </div>
+            @for (type of [themeTab()]; track type) {
+              <div class="animate-slide-up flex flex-wrap justify-center gap-x-4 gap-y-6">
+                @for (c of data.categories; track c.id) {
+                  @if (c.type === type) {
+                    <a routerLink="/holidays" [queryParams]="type === 'category' ? { category: c.slug } : type === 'theme' ? { theme: c.slug } : { style: c.slug }" class="group block w-[calc(33.333%-0.75rem)] text-center sm:w-36 lg:w-40">
+                      <span class="media mx-auto block aspect-square !rounded-full border-4 border-white shadow-soft ring-2 ring-marigold-400/60 transition-[box-shadow,transform] duration-500 ease-spring group-hover:-translate-y-1 group-hover:rotate-3 group-hover:ring-rani-600">
+                        @if (c.imageUrl) { <img [src]="c.imageUrl" [alt]="''" loading="lazy" class="transition-transform duration-700 group-hover:scale-115" /> }
+                      </span>
+                      <span class="mt-3 block text-sm leading-snug font-bold text-brand-900 group-hover:text-rani-700">{{ c.name }}</span>
+                    </a>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      @case ('season_finder') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Where to go, month by month'" [intro]="section.subtitle" />
+          <app-season-finder [destinations]="data.index!" [exclude]="pictured()" />
+          @if (totals().length) {
+            <dl class="mt-12 grid grid-cols-3 gap-3 rounded-card bg-brand-800 p-6 text-center text-white sm:p-8">
+              @for (total of totals(); track total.label) {
+                <div><dd class="font-display text-3xl text-marigold-200 sm:text-5xl" [appCountUp]="total.value">{{ total.value }}</dd><dt class="mt-1 text-xs tracking-[0.14em] uppercase sm:text-sm">{{ total.label }}</dt></div>
+              }
+            </dl>
+          }
+        </section>
+      }
+
+      @case ('destination_marquee') {
+        <app-destination-marquee class="pattern-jaali border-b border-line" [destinations]="strip()" [title]="section.title || 'Where India is heading'" />
+      }
+
+      @case ('video_moments') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Moments'" [intro]="section.subtitle" />
+          <div class="rail lg:!grid lg:grid-cols-4 lg:overflow-visible">
+            @for (item of config.items; track item.title) {
+              <a [appCmsLink]="item.url" class="group media shine block aspect-[9/14] !w-[min(62vw,15rem)] text-white transition-transform duration-500 hover:-translate-y-2 lg:!w-auto" [class.lg:mt-8]="$odd" appReveal>
+                <video appAutoplay [src]="item.videoUrl" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-110"></video>
+                <span class="scrim-card absolute inset-0"></span>
+                <span class="absolute inset-x-0 bottom-0 p-4">
+                  <span class="block font-display text-xl">{{ item.title }}</span>
+                  <span class="text-sm text-white/80">{{ item.text }}</span>
+                </span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @case ('featured_itineraries') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Itineraries'" [intro]="section.subtitle" />
+          <div class="grid gap-5 md:grid-cols-3">
+            @for (it of data.itineraries; track it.id) {
+              <a [routerLink]="['/packages', it.productSlug]" fragment="itinerary" class="group block">
+                <div class="media aspect-[4/3]">@if (it.imageUrl) { <img [src]="it.imageUrl" [alt]="it.title" loading="lazy" /> }</div>
+                <p class="mt-3 text-xs font-semibold tracking-[0.14em] text-brass-700 uppercase">{{ it.dayCount }} days</p>
+                <h3 class="mt-1 text-xl text-brand-900">{{ it.title }}</h3>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @case ('events_spotlight') {
+        <section class="relative overflow-hidden bg-rani-700/5">
+          <app-toran />
+          <app-petals [density]="18" />
+          <div class="section container-page relative grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+            <div class="lg:sticky lg:top-28" appReveal>
+              <div class="arch arch-frame"><div class="arch media aspect-[4/3] lg:aspect-[3/4]">
+                @for (shot of data.showcase?.slice(0, 4); track shot.id; let i = $index) {
+                  <img [src]="shot.imageUrl" [attr.srcset]="shot.imageUrl | srcset" sizes="(min-width: 1024px) 40vw, 100vw" [alt]="shot.title" loading="lazy" class="crossfade absolute inset-0 size-full object-cover" [style.animation-delay.s]="i * 4" />
+                }
+              </div></div>
+            </div>
+            <div>
+              <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Events and weddings'" [intro]="section.subtitle" />
+              <ul class="grid gap-3 sm:grid-cols-2">
+                @for (o of data.offerings!.slice(0, 10); track o.id) {
+                  <li>
+                    <a [routerLink]="['/events', o.slug]" class="group flex h-full items-center gap-3 rounded-2xl border border-line bg-white p-2.5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-rani-600 hover:shadow-lift">
+                      @if (o.heroImageUrl) { <img [src]="o.heroImageUrl" alt="" loading="lazy" class="size-16 shrink-0 rounded-xl object-cover transition-transform duration-500 ease-spring group-hover:rotate-3 group-hover:scale-105" /> }
+                      <span class="min-w-0"><span class="block font-display text-lg leading-snug text-brand-900">{{ o.name }}</span><span class="mt-0.5 line-clamp-2 text-xs text-muted">{{ o.tagline || o.shortDescription }}</span></span>
+                    </a>
+                  </li>
+                }
+              </ul>
+              <a [appCmsLink]="config.ctaUrl || '/events'" class="btn-primary mt-7">{{ config.ctaLabel || 'Plan a celebration' }}</a>
+            </div>
+          </div>
+        </section>
+      }
+
+      @case ('mice_spotlight') {
+        @let cover = data.showcase?.[0]?.imageUrl || data.offerings![0].heroImageUrl;
+        <section class="panel pattern-jaali-light bg-brand-800 text-white">
+          <div class="section container-page">
+            <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'MICE'" [intro]="section.subtitle" [linkLabel]="config.ctaLabel || 'Request a proposal'" [linkUrl]="config.ctaUrl || '/mice'" [inverse]="true" />
+            <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
+              <div class="media aspect-[16/10] !bg-brand-900 lg:aspect-auto lg:min-h-96">@if (cover) { <img [src]="cover" [attr.srcset]="cover | srcset" sizes="(min-width: 1024px) 55vw, 100vw" [alt]="section.title || 'MICE'" loading="lazy" /> }</div>
+              <ol class="border-t border-white/20">
+                @for (o of data.offerings; track o.id; let i = $index) {
+                  <li class="border-b border-white/20">
+                    <a [routerLink]="['/mice', o.slug]" class="group flex gap-5 py-5">
+                      <span class="font-display text-lg text-brass-300">0{{ i + 1 }}</span>
+                      <span><span class="block font-display text-xl group-hover:text-brass-200">{{ o.name }}</span><span class="mt-1 line-clamp-2 text-sm text-white/70">{{ o.tagline || o.shortDescription }}</span></span>
+                    </a>
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+        </section>
+      }
+
+      @case ('charters_spotlight') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Private charters'" [intro]="section.subtitle" [linkLabel]="config.ctaLabel || 'All charter options'" [linkUrl]="config.ctaUrl || '/charters'" />
+          <div class="rail lg:!grid lg:grid-cols-5 lg:overflow-visible">
+            @for (o of data.offerings; track o.id) {
+              <a [routerLink]="['/charters', o.slug]" class="group media block aspect-[3/4] !w-[min(72vw,16rem)] text-white lg:!w-auto">
+                @if (o.heroImageUrl) { <img [src]="o.heroImageUrl" [attr.srcset]="o.heroImageUrl | srcset" sizes="(min-width: 1024px) 250px, 72vw" [alt]="o.name" loading="lazy" /> }
+                <span class="scrim-card absolute inset-0"></span>
+                <span class="absolute inset-x-0 bottom-0 p-4 font-display text-xl leading-snug">{{ o.name }}</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @case ('promo_banner') {
+        <section class="container-page section-tight space-y-4">
+          @for (banner of data.banners; track banner.id) {
+            <div class="media flex min-h-72 items-end text-white" appReveal>
+              <img [src]="banner.imageUrl" [attr.srcset]="banner.imageUrl | srcset" sizes="(min-width: 1280px) 1216px, 100vw" alt="" loading="lazy" />
+              <div class="scrim absolute inset-0"></div>
+              <div class="relative flex w-full flex-col gap-4 p-6 sm:p-10 md:flex-row md:items-end md:justify-between">
+                <div class="max-w-xl">
+                  <h2 class="text-3xl sm:text-4xl">{{ banner.title }}</h2>
+                  @if (banner.subtitle) { <p class="mt-2 text-white/90">{{ banner.subtitle }}</p> }
+                </div>
+                @if (banner.ctaLabel && banner.ctaUrl) { <a [appCmsLink]="banner.ctaUrl" class="btn-brass shrink-0">{{ banner.ctaLabel }}</a> }
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      @case ('how_it_works') { <ng-container *ngTemplateOutlet="steps; context: { section: section, numbered: true }" /> }
+      @case ('why_choose_us') { <ng-container *ngTemplateOutlet="steps; context: { section: section, numbered: false }" /> }
+
+      @case ('testimonials') {
+        <section class="panel pattern-jaali bg-sand">
+          <div class="section container-page">
+            <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'From our travellers'" [intro]="section.subtitle" />
+            <div class="grid gap-5 md:grid-cols-3">
+              @for (review of data.items; track review.id) {
+                <figure class="card card-hover flex flex-col p-6" appReveal>
+                  <app-star-row [value]="review.rating" />
+                  <blockquote class="mt-4 line-clamp-6 flex-1 text-ink/85">{{ review.comment }}</blockquote>
+                  <figcaption class="mt-5 border-t border-line pt-4 text-sm">
+                    <span class="font-semibold">{{ review.authorName }}</span>
+                    <a [routerLink]="['/packages', review.productSlug]" class="block text-muted hover:text-brass-700">{{ review.productTitle }}</a>
+                  </figcaption>
+                </figure>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      @case ('gallery_preview') {
+        <section class="section container-page">
+          <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || 'Gallery'" [intro]="section.subtitle" [linkLabel]="config.ctaLabel || 'Open the gallery'" [linkUrl]="config.ctaUrl || '/gallery'" />
+          <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+            @for (photo of data.photos; track photo.id; let i = $index) {
+              <button type="button" class="group media shine block aspect-square odd:-rotate-1 even:rotate-1 transition-transform duration-500 ease-spring hover:z-10 hover:rotate-0 hover:scale-105" (click)="lightbox.set(i)" [attr.aria-label]="'Open photo: ' + photo.title">
+                <img [src]="photo.imageUrl" [attr.srcset]="photo.imageUrl | srcset" sizes="(min-width: 1024px) 300px, 50vw" [alt]="photo.altText" loading="lazy" />
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      @case ('custom_content') {
+        <section class="section container-page">
+          <div class="grid items-center gap-10" [class.lg:grid-cols-2]="config.imageUrl">
+            <div class="max-w-2xl">
+              <app-section-heading [eyebrow]="config.eyebrow" [title]="section.title || ''" [intro]="section.subtitle" />
+              @if (config.body) { <p class="whitespace-pre-line text-ink/85">{{ config.body }}</p> }
+              @if (config.ctaLabel && config.ctaUrl) { <a [appCmsLink]="config.ctaUrl" class="btn-primary mt-6">{{ config.ctaLabel }}</a> }
+            </div>
+            @if (config.imageUrl) { <div class="media aspect-[4/3]"><img [src]="config.imageUrl" [alt]="section.title || ''" loading="lazy" /></div> }
+          </div>
+        </section>
+      }
+
+      @case ('cta') {
+        <section class="container-page section-tight"><div class="relative isolate overflow-hidden rounded-[2rem] bg-brand-900 text-center text-white">
+          @if (config.imageUrl) {
+            <img [src]="config.imageUrl" [attr.srcset]="config.imageUrl | srcset" sizes="100vw" alt="" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover" />
+            <div class="absolute inset-0 -z-10 bg-brand-900/70"></div>
+          }
+          <app-petals />
+          <app-mandala class="absolute -bottom-40 -left-32 size-96 text-marigold-200/30" />
+          <div class="relative px-5 py-16 lg:py-24" appReveal>
+            <h2 class="mx-auto max-w-2xl text-3xl sm:text-5xl">{{ section.title }}</h2>
+            @if (section.subtitle) { <p class="mx-auto mt-4 max-w-xl text-white/85">{{ section.subtitle }}</p> }
+            @if (config.ctaLabel && config.ctaUrl) { <a [appCmsLink]="config.ctaUrl" class="btn-brass mt-8">{{ config.ctaLabel }}</a> }
+          </div>
+        </div></section>
+      }
+    }
+  }
+}
+
+<ng-template #products let-section="section">
+  <section class="section container-page">
+    <app-section-heading [eyebrow]="section.config.eyebrow" [title]="section.title || section.data.collection?.title || 'Packages'" [intro]="section.subtitle" linkLabel="All packages" linkUrl="/holidays" />
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">@for (p of section.data.products; track p.id) { <app-product-card [product]="p" /> }</div>
+  </section>
+</ng-template>
+
+<ng-template #steps let-section="section" let-numbered="numbered">
+  <section class="section container-page">
+    <app-section-heading [eyebrow]="section.config.eyebrow" [title]="section.title || 'How it works'" [intro]="section.subtitle" />
+    <ol class="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+      @for (item of section.config.items; track item.title; let i = $index) {
+        <li class="card card-hover p-6" appReveal>
+          @if (numbered) { <span class="font-display text-3xl text-brass-600">0{{ i + 1 }}</span> }
+          <h3 class="mt-2 text-xl text-brand-900">{{ item.title }}</h3>
+          <p class="mt-2 text-sm text-muted">{{ item.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+</ng-template>
+
+<app-lightbox [items]="photos()" [(index)]="lightbox" />

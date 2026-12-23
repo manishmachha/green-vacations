@@ -1,0 +1,2 @@
+-- The three-column module landing at the very top of the home page.
+ALTER TABLE cms_sections MODIFY section_type ENUM('hero', 'featured_products', 'trending_destinations', 'popular_tours', 'recommended', 'offers', 'collection', 'categories', 'featured_itineraries', 'promo_banner', 'why_choose_us', 'testimonials', 'how_it_works', 'modules', 'events_spotlight', 'mice_spotlight', 'inspiration', 'module_steps', 'landing') NOT NULL;

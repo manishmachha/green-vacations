@@ -1,0 +1,140 @@
+<a href="#content" (click)="skip($event)" class="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80]">Skip to content</a>
+
+@if (announcement(); as note) {
+  <div class="bg-rani-700 px-4 py-2 text-center text-xs font-medium tracking-wide text-white">
+    @if (note.url) {
+      <a [appCmsLink]="note.url" class="underline decoration-brass-400 underline-offset-4">{{ note.text }}</a>
+    } @else {
+      {{ note.text }}
+    }
+  </div>
+}
+
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="sticky top-0 z-40 border-b transition-colors duration-300"
+        [class]="light() ? '-mb-[4.5rem] border-white/15 bg-transparent text-white' : overlay() ? '-mb-[4.5rem] border-line bg-white/90 text-brand-900 shadow-soft backdrop-blur-md' : 'border-line bg-white/90 text-brand-900 backdrop-blur-md'">
+  <div class="container-page flex h-[4.5rem] items-center justify-between gap-4 !max-w-[90rem]">
+    <a routerLink="/" [attr.aria-label]="siteName() + ' home'" class="min-w-0"><app-brand [name]="siteName()" /></a>
+
+    <nav class="hidden items-center gap-6 xl:flex" aria-label="Main">
+      @for (item of nav(); track item.id) {
+        <a [appCmsLink]="item.url" [class.is-current]="active(item.url)" [attr.aria-current]="active(item.url) ? 'page' : null"
+           class="nav-link py-1 text-sm font-semibold">{{ item.label }}</a>
+      }
+    </nav>
+
+    <div class="flex items-center gap-1 sm:gap-2">
+      @if (auth.isAuthenticated()) {
+        <div class="relative hidden sm:block" (appClickOutside)="userMenuOpen.set(false)">
+          <button type="button" class="btn-icon hover:!bg-brand-800/10" aria-label="Account menu" [attr.aria-expanded]="userMenuOpen()" (click)="userMenuOpen.set(!userMenuOpen())">
+            <app-icon name="user" class="size-5" />
+          </button>
+          @if (userMenuOpen()) {
+            <div class="animate-pop-in absolute top-full right-0 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-white py-2 text-sm text-ink shadow-lift">
+              <p class="truncate px-4 pb-2 text-xs text-muted">{{ auth.user()?.email }}</p>
+              @if (auth.isAdmin()) {
+                <a routerLink="/admin" class="block px-4 py-2 hover:bg-canvas">Admin</a>
+              } @else {
+                <a routerLink="/account" class="block px-4 py-2 hover:bg-canvas">My account</a>
+                <a routerLink="/account/bookings" class="block px-4 py-2 hover:bg-canvas">My bookings</a>
+                <a routerLink="/account/saved" class="block px-4 py-2 hover:bg-canvas">Saved packages</a>
+              }
+              <button type="button" class="block w-full px-4 py-2 text-left hover:bg-canvas" (click)="signOut()">Sign out</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/auth/login" class="btn-icon hidden sm:inline-flex hover:!bg-brand-800/10" aria-label="Sign in"><app-icon name="user" class="size-5" /></a>
+      }
+      <a routerLink="/plan-my-trip" class="btn btn-sm hidden whitespace-nowrap md:inline-flex" [class]="light() ? 'bg-white text-brand-900 hover:bg-brass-200' : 'bg-brand-800 text-white hover:bg-brand-600'">Plan my trip</a>
+      <button type="button" class="btn-icon xl:hidden" aria-label="Open menu" (click)="openDrawer()"><app-icon name="menu" class="size-6" /></button>
+    </div>
+  </div>
+</header>
+
+<dialog #drawer class="m-0 ml-auto h-dvh max-h-none w-[min(22rem,100vw)] max-w-none rounded-l-3xl bg-white p-0 text-ink backdrop:bg-brand-900/60" aria-label="Menu" (click)="$event.target === drawer && closeDrawer()">
+  <div class="flex h-full flex-col">
+    <div class="flex h-[4.5rem] shrink-0 items-center justify-between border-b border-line px-5 text-brand-900">
+      <app-brand [name]="siteName()" />
+      <button type="button" class="btn-icon" aria-label="Close menu" (click)="closeDrawer()"><app-icon name="close" class="size-6" /></button>
+    </div>
+    <nav class="flex-1 overflow-y-auto px-5 py-3" aria-label="Mobile">
+      @for (item of nav(); track item.id) {
+        <a [appCmsLink]="item.url" class="block border-b border-line py-3.5 font-display text-xl text-brand-900">{{ item.label }}</a>
+      }
+      <div class="space-y-1 pt-4 text-sm font-semibold">
+        @if (auth.isAuthenticated()) {
+          <a [routerLink]="auth.isAdmin() ? '/admin' : '/account'" class="block py-2">{{ auth.isAdmin() ? 'Admin' : 'My account' }}</a>
+          <button type="button" class="block py-2" (click)="signOut()">Sign out</button>
+        } @else {
+          <a routerLink="/auth/login" class="block py-2">Sign in</a>
+        }
+      </div>
+    </nav>
+    <div class="grid gap-2 border-t border-line p-5">
+      <a routerLink="/plan-my-trip" class="btn-primary">Plan my trip</a>
+      @if (config.settings()?.contactPhone; as phone) { <a [href]="'tel:' + phone.replaceAll(' ', '')" class="btn-secondary">Call {{ phone }}</a> }
+    </div>
+  </div>
+</dialog>
+
+<main id="content" tabindex="-1" class="block min-h-[60vh] outline-none">
+  <router-outlet />
+</main>
+
+<app-toran class="mt-6" />
+
+<footer class="scallop-top pattern-jaali-light bg-brand-900 text-white/75">
+  <div class="container-page pt-14 pb-6 lg:pt-20">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+      <div>
+        <app-brand class="text-white" [name]="siteName()" />
+        @if (config.settings()?.footerText; as text) { <p class="mt-5 max-w-xs text-sm leading-6">{{ text }}</p> }
+        @if (socials().length) {
+          <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            @for (social of socials(); track social.label) { <li><a [href]="social.url" target="_blank" rel="noopener" class="hover:text-brass-300">{{ social.label }}</a></li> }
+          </ul>
+        }
+      </div>
+      <nav aria-label="Services">
+        <h2 class="font-sans text-xs font-semibold tracking-[0.18em] text-brass-300 uppercase">What we plan</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          @for (link of services; track link.url) { <li><a [routerLink]="link.url" class="hover:text-white">{{ link.label }}</a></li> }
+        </ul>
+      </nav>
+      <nav aria-label="Company">
+        <h2 class="font-sans text-xs font-semibold tracking-[0.18em] text-brass-300 uppercase">Company</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          @for (item of footerLinks(); track item.id) {
+            <li><a [appCmsLink]="item.url" class="hover:text-white">{{ item.label }}</a></li>
+          }
+        </ul>
+      </nav>
+      <div>
+        <h2 class="font-sans text-xs font-semibold tracking-[0.18em] text-brass-300 uppercase">Get in touch</h2>
+        @if (config.settings(); as s) {
+          <ul class="mt-4 space-y-2.5 text-sm">
+            @if (s.contactPhone) { <li><a [href]="'tel:' + s.contactPhone.replaceAll(' ', '')" class="hover:text-white">{{ s.contactPhone }}</a></li> }
+            @if (s.contactEmail) { <li><a [href]="'mailto:' + s.contactEmail" class="break-all hover:text-white">{{ s.contactEmail }}</a></li> }
+            @if (s.address) { <li class="max-w-xs whitespace-pre-line">{{ s.address }}</li> }
+            @if (s.businessHours) { <li>{{ s.businessHours }}</li> }
+          </ul>
+        }
+      </div>
+    </div>
+    <div class="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs sm:flex-row sm:justify-between">
+      <p>© {{ year }} {{ siteName() }}. All rights reserved.</p>
+      <p>Enquiries and booking requests are not confirmed bookings until we confirm them in writing.</p>
+    </div>
+  </div>
+  <app-skyline />
+</footer>
+
+<app-celebration-overlay />
+
+@if (whatsapp(); as link) {
+  <a [href]="link" target="_blank" rel="noopener" class="fixed right-4 bottom-4 z-30 grid size-13 place-items-center rounded-full bg-[#1f7a4d] text-white shadow-lift transition-transform hover:scale-105" aria-label="Chat with us on WhatsApp">
+    <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+  </a>
+}

@@ -1,0 +1,293 @@
+@import 'tailwindcss';
+
+/*
+ * Green Vacations design system.
+ * Deep pine and warm ivory, lit by marigold, rani pink and peacock teal. Rounded shapes, jharokha
+ * arches, toran garlands and jaali lattices give it an Indian signature.
+ */
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Marcellus', ui-serif, Georgia, 'Times New Roman', serif;
+
+  /* Pine scale (primary). */
+  --color-brand-50: #f0f5f3;
+  --color-brand-100: #dce9e4;
+  --color-brand-200: #b9d2ca;
+  --color-brand-300: #8bb3a7;
+  --color-brand-400: #578c7e;
+  --color-brand-500: #2f6c5f;
+  --color-brand-600: #17493f;
+  --color-brand-700: #123c34;
+  --color-brand-800: #0c2f2a;
+  --color-brand-900: #07221e;
+
+  /* Brass accent. 700 is the text-safe shade on light backgrounds. */
+  --color-brass-100: #f3ead9;
+  --color-brass-200: #e6d3ae;
+  --color-brass-300: #d4b479;
+  --color-brass-400: #c29e62;
+  --color-brass-500: #b08a4d;
+  --color-brass-600: #956f37;
+  --color-brass-700: #7a5a2a;
+
+  /* Festive accents. The 700 shades are safe for text on light backgrounds. */
+  --color-marigold-200: #ffe1a8;
+  --color-marigold-400: #ffb02e;
+  --color-marigold-500: #f59700;
+  --color-marigold-700: #9a5b00;
+  --color-rani-400: #e8437f;
+  --color-rani-600: #c2185b;
+  --color-rani-700: #9d1149;
+  --color-peacock-500: #0e8a93;
+  --color-peacock-700: #0a5f66;
+
+  --font-hand: 'Kalam', ui-rounded, cursive;
+
+  --color-ink: #15211e;
+  --color-muted: #59655f;
+  --color-line: #e3dfd4;
+  --color-canvas: #f7f6f2;
+  --color-sand: #efece3;
+  --color-paper: #ffffff;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  --radius-card: 1.5rem;
+  --radius-control: 0.875rem;
+
+  --shadow-soft: 0 6px 20px -12px rgb(21 33 30 / 0.18);
+  --shadow-lift: 0 28px 50px -22px rgb(12 47 42 / 0.45);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-pop-in: pop-in 0.22s ease-out both;
+  --animate-slide-up: slide-up 0.45s var(--ease-out-soft) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes slide-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
+  body { @apply bg-canvas font-sans text-ink antialiased; line-height: 1.65; }
+  h1, h2, h3, h4 { @apply font-display; font-weight: 400; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brass-600; }
+  button, [role='button'], a { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  img { @apply bg-sand; }
+  .rounded-media { border-radius: var(--radius-card); }
+  ::selection { background: var(--color-brass-200); color: var(--color-brand-900); }
+}
+
+@utility btn {
+  @apply relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-2.5 text-sm font-semibold tracking-wide
+    transition-[color,background-color,border-color,transform,box-shadow] duration-300 select-none hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+}
+
+@layer components {
+  /* ---- Actions ------------------------------------------------------- */
+  .btn-primary { @apply btn bg-brand-800 text-white hover:bg-brand-600 hover:shadow-lift; }
+  .btn-secondary { @apply btn border border-brand-800/30 bg-transparent text-brand-800 hover:border-brand-800 hover:bg-brand-800 hover:text-white; }
+  .btn-brass { @apply btn bg-marigold-400 text-brand-900 hover:bg-marigold-200 hover:shadow-lift; }
+  /* A streak of light crosses the main buttons on hover. */
+  .btn-primary::after, .btn-brass::after { content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent); transition: left 0.6s var(--ease-out-soft); pointer-events: none; }
+  .btn-primary:hover::after, .btn-brass:hover::after { left: 130%; }
+  .btn-onimage { @apply btn border border-white/70 bg-transparent text-white hover:bg-white hover:text-brand-900; }
+  .btn-ghost { @apply btn px-4 text-brand-800 hover:bg-brand-50; }
+  .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+  .btn-sm { @apply min-h-9 px-4 py-1.5 text-xs; }
+  .btn-icon { @apply inline-flex size-11 items-center justify-center rounded-full text-current transition-colors hover:bg-brand-800/8; }
+  .link-arrow { @apply inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-brand-800 underline decoration-brass-400 decoration-1 underline-offset-8 transition-colors hover:text-brass-700; }
+
+  /* ---- Forms --------------------------------------------------------- */
+  .input {
+    @apply block min-h-12 w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-sm text-ink
+      placeholder:text-muted/60 transition-colors focus:border-brand-800 focus:outline-2 focus:outline-offset-0 focus:outline-brand-800/20
+      disabled:bg-sand disabled:text-muted;
+  }
+  .input.ng-invalid.ng-touched, .input-invalid { @apply border-red-600; }
+  textarea.input { @apply min-h-32; }
+  select.input { @apply pr-9; }
+  .field-label { @apply mb-1.5 block text-xs font-semibold tracking-[0.08em] text-muted uppercase; }
+
+  /* ---- Surfaces ------------------------------------------------------ */
+  .card { @apply rounded-card border border-line bg-white; }
+  .card-hover { @apply transition-[box-shadow,transform,border-color] duration-500 ease-out-soft hover:-translate-y-1.5 hover:border-marigold-400/60 hover:shadow-lift; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold tracking-[0.06em] uppercase; }
+  .chip { @apply inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-brand-800 hover:-translate-y-0.5; }
+  .chip-active { @apply border-brand-800 bg-brand-800 text-white hover:bg-brand-700; }
+  .skeleton { @apply animate-shimmer rounded-control bg-[length:200%_100%] bg-[linear-gradient(90deg,#efece3_25%,#e6e2d7_37%,#efece3_63%)]; }
+
+  /* ---- Layout and type ----------------------------------------------- */
+  .container-page { @apply mx-auto w-full max-w-[82rem] px-5 sm:px-8 lg:px-12; }
+  /* One vertical rhythm for every page: 3.5rem on phones, 5.5rem on large screens. */
+  .section { @apply py-14 lg:py-22; }
+  .panel { @apply mx-2 rounded-[2rem] sm:mx-4; }
+  .section-tight { @apply py-10 lg:py-14; }
+  .section-gap { @apply py-14 lg:py-22; }
+  .page-body { @apply mx-auto w-full max-w-[82rem] px-5 py-10 sm:px-8 sm:py-14 lg:px-12; }
+  .stack-sections { @apply space-y-14 lg:space-y-20; }
+  .eyebrow { @apply flex items-center gap-2.5 text-xs font-semibold tracking-[0.2em] text-rani-700 uppercase; }
+  /* A small lotus is the house mark in front of every section label. */
+  .eyebrow::before { content: ''; width: 1.4rem; height: 1rem; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cpath d='M14 1c3 3.5 4 6.500 4 9.500s-1.5 5.5-4 7.5c-2.500-2-4-4.500-4-7.500S11 4.500 14 1ZM3 6c4 .5 6.500 2.500 7.500 5.500.800 2.500 1.500 4.500 2.500 6.500-4.500.500-8-1.500-9.500-5C2.700 11 2.500 8.500 3 6Zm22 0c-4 .500-6.500 2.500-7.500 5.500-.800 2.500-1.500 4.500-2.500 6.500 4.500.500 8-1.500 9.500-5 .800-2 1-4.500.500-7Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .title-section { @apply font-display text-[1.875rem] leading-[1.18] text-brand-900 sm:text-[2.5rem]; }
+  .title-sub { @apply font-display text-2xl leading-snug text-brand-900; }
+  .lead { @apply text-base text-muted sm:text-lg; }
+
+  .prose-content { @apply space-y-4 leading-7 text-ink/85; }
+  .prose-content h2 { @apply mt-10 text-2xl text-brand-900 first:mt-0; }
+  .prose-content h3 { @apply mt-6 text-xl text-brand-900; }
+  .prose-content ul { @apply list-disc space-y-1.5 pl-5 marker:text-brass-500; }
+  .prose-content ol { @apply list-decimal space-y-1.5 pl-5; }
+  .prose-content a { @apply text-brand-700 underline decoration-brass-400 underline-offset-4; }
+
+  /* ---- Page stories: long, CMS-edited information laid out as cards, steps and questions ---- */
+  .story { @apply space-y-5 text-left; }
+  .story > p:first-child { @apply text-lg leading-8; }
+  .story h2 { @apply mt-12 text-2xl text-brand-900 first:mt-0 sm:text-4xl; }
+  .story h2::after { content: ''; display: block; width: 5rem; height: 4px; margin-top: 0.75rem; border-radius: 999px; background: linear-gradient(90deg, var(--color-marigold-400), var(--color-rani-600), var(--color-peacock-500), var(--color-brand-600)); }
+  .story h2 + ul:not(.ticks) { @apply flex list-none flex-wrap gap-4 space-y-0 pl-0; }
+  .story h2 + ul:not(.ticks) > li { @apply flex-[1_1_15rem] rounded-3xl border border-line bg-white p-5 text-sm leading-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-rani-600 hover:shadow-lift; }
+  .story h2 + ul:not(.ticks) strong { @apply mb-1.5 block font-display text-xl leading-snug font-normal text-brand-900; }
+  .story ol { @apply list-none space-y-0 pl-0; counter-reset: step; }
+  .story ol > li { @apply relative pb-6 pl-16 last:pb-0; counter-increment: step; }
+  .story ol > li::before { content: counter(step); @apply absolute top-0 left-0 grid size-11 place-items-center rounded-full bg-marigold-400 font-display text-lg text-brand-900 shadow-soft; }
+  .story ol > li:not(:last-child)::after { content: ''; @apply absolute top-12 bottom-1 left-[1.35rem] border-l-2 border-dashed border-marigold-500/60; }
+  .story ol strong { @apply block font-display text-xl leading-snug font-normal text-brand-900; }
+  .story ul.ticks { @apply grid list-none gap-x-6 gap-y-2.5 space-y-0 rounded-3xl bg-sand p-5 sm:grid-cols-2 sm:p-6; }
+  .story ul.ticks > li { @apply relative pl-6; }
+  .story ul.ticks > li::before { content: '✿'; @apply absolute left-0 text-marigold-500; }
+  .story dl.facts { @apply flex flex-wrap gap-3; }
+  .story dl.facts > div { @apply flex-[1_1_14rem] rounded-3xl bg-sand p-4; }
+  .story dl.facts dt { @apply text-xs font-semibold tracking-[0.12em] text-rani-700 uppercase; }
+  .story dl.facts dd { @apply mt-1 text-sm leading-6 text-brand-900; }
+  .story details { @apply rounded-2xl border border-line bg-white px-5 transition-colors open:border-marigold-500; }
+  .story details + details { @apply !mt-3; }
+  .story summary { @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-brand-900; }
+  .story summary::-webkit-details-marker { display: none; }
+  .story summary::after { content: '+'; @apply grid size-8 shrink-0 place-items-center rounded-full bg-marigold-400 text-lg leading-none; }
+  .story details[open] summary::after { content: '−'; }
+  .story details > p { @apply pb-4 text-sm leading-6 text-muted; }
+
+  /* ---- Tables (admin and account) ------------------------------------ */
+  .table-wrap { @apply overflow-x-auto rounded-card border border-line bg-white; }
+  .table-base { @apply w-full min-w-[640px] text-left text-sm; }
+  .table-base th { @apply whitespace-nowrap border-b border-line bg-canvas px-4 py-3 text-[0.6875rem] font-semibold tracking-[0.1em] text-muted uppercase; }
+  .table-base td { @apply border-b border-line px-4 py-3 align-middle; }
+  .table-base tbody tr:last-child td { @apply border-b-0; }
+  .table-base tbody tr { @apply transition-colors hover:bg-canvas/70; }
+
+  /* ---- Imagery ------------------------------------------------------- */
+  .media { @apply relative isolate overflow-hidden rounded-card bg-sand; }
+  .media > img { @apply absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out-soft; }
+  .group:hover .media > img, a.media:hover > img { transform: scale(1.04); }
+  /* Text over photography: a bottom-weighted scrim keeps contrast without flattening the image. */
+  .scrim {
+    background:
+      linear-gradient(180deg, rgb(7 34 30 / 0.62) 0%, rgb(7 34 30 / 0.18) 22%, rgb(7 34 30 / 0.2) 42%, rgb(7 34 30 / 0.58) 68%, rgb(7 34 30 / 0.86) 100%),
+      linear-gradient(90deg, rgb(7 34 30 / 0.38), transparent 62%);
+  }
+  .scrim-card { background: linear-gradient(180deg, transparent 40%, rgb(7 34 30 / 0.85) 100%); }
+
+  /* ---- Signature shapes and patterns --------------------------------- */
+  /* Jharokha arch: a pointed window top used for portrait cards. */
+  .arch { border-radius: 50% 50% var(--radius-card) var(--radius-card) / 36% 36% var(--radius-card) var(--radius-card); }
+  .arch-frame { position: relative; padding: 0.4rem; border: 1px solid color-mix(in srgb, var(--color-marigold-500) 55%, transparent); transition: border-color 0.3s, transform 0.5s var(--ease-spring); }
+  .arch-frame:hover { border-color: var(--color-rani-600); transform: translateY(-0.375rem); }
+  .pattern-jaali { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44' fill='none' stroke='%23956f37' stroke-opacity='.16'%3E%3Cpath d='M22 0c0 12-10 22-22 22 12 0 22 10 22 22 0-12 10-22 22-22C32 22 22 12 22 0Z'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3C/svg%3E"); }
+  .pattern-jaali-light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44' fill='none' stroke='%23ffe1a8' stroke-opacity='.12'%3E%3Cpath d='M22 0c0 12-10 22-22 22 12 0 22 10 22 22 0-12 10-22 22-22C32 22 22 12 22 0Z'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3C/svg%3E"); }
+  /* Scalloped edge, like the border of a festive canopy. Place on the upper edge of a coloured band. */
+  .scallop-top { position: relative; }
+  .scallop-top::before { content: ''; position: absolute; inset: -11px 0 auto; height: 12px; background: inherit; background-color: inherit; mask: radial-gradient(14px at 50% 100%, #000 98%, transparent) 0 0 / 28px 100% repeat-x; }
+  .text-festive { background: linear-gradient(100deg, var(--color-marigold-400), var(--color-rani-400) 45%, var(--color-marigold-400) 90%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s linear infinite; }
+  .rule-festive { height: 4px; border-radius: 999px; background: linear-gradient(90deg, var(--color-marigold-400), var(--color-rani-600), var(--color-peacock-500), var(--color-brand-600)); }
+
+  /* ---- Hover effects -------------------------------------------------- */
+  .tilt { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.35s var(--ease-out-soft), box-shadow 0.35s; transform-style: preserve-3d; }
+  .tilt:hover { box-shadow: var(--shadow-lift); }
+  .spotlight { position: relative; }
+  .spotlight::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s; background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 176 46 / 0.24), transparent 60%); mix-blend-mode: soft-light; }
+  .spotlight:hover::after { opacity: 1; }
+  .shine::before { content: ''; position: absolute; z-index: 1; inset: -20% auto -20% -70%; width: 45%; transform: rotate(18deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); transition: left 0.8s var(--ease-out-soft); pointer-events: none; }
+  .shine:hover::before { left: 140%; }
+  /* Postage-stamp label that tips over on hover. */
+  .stamp { @apply inline-flex items-center gap-1 rounded-md border-2 border-dashed border-white/80 bg-black/25 px-2 py-0.5 text-[0.625rem] font-bold tracking-[0.16em] text-white uppercase backdrop-blur-sm; transform: rotate(-4deg); transition: transform 0.4s var(--ease-spring); }
+  .group:hover .stamp { transform: rotate(3deg) scale(1.08); }
+
+  /* ---- Navigation ----------------------------------------------------- */
+  .nav-link { position: relative; }
+  .nav-link::after { content: ''; position: absolute; inset: auto 0 -0.125rem; height: 3px; border-radius: 999px; background: linear-gradient(90deg, var(--color-marigold-400), var(--color-rani-600)); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-spring); }
+  .nav-link:hover::after, .nav-link.is-current::after { transform: scaleX(1); }
+
+  /* Four photographs taking turns; the first stays for visitors who prefer no motion. */
+  .crossfade { opacity: 0; animation: crossfade 16s linear infinite both; }
+  .crossfade:first-of-type { opacity: 1; animation-fill-mode: forwards; }
+  @media (prefers-reduced-motion: reduce) { .crossfade { animation: none; } }
+
+  /* ---- Moving ribbon --------------------------------------------------- */
+  .marquee-row { animation: marquee 60s linear infinite; }
+  .marquee-reverse { animation-direction: reverse; animation-duration: 72s; }
+  .marquee-host:hover .marquee-row, .marquee-host:focus-within .marquee-row, .marquee-host.is-paused .marquee-row { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-row { animation: none; width: auto; overflow-x: auto; }
+    .marquee-row > [aria-hidden] { display: none; }
+  }
+
+  /* ---- Motion -------------------------------------------------------- */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s var(--ease-out-soft), transform 0.7s var(--ease-out-soft); transition-delay: var(--reveal-delay, 0ms); }
+  .reveal.is-visible { opacity: 1; transform: none; }
+  .reveal:nth-child(3n + 2) { --reveal-delay: 80ms; }
+  .reveal:nth-child(3n + 3) { --reveal-delay: 160ms; }
+  .hero-image { animation: settle 1.8s var(--ease-out-soft) both; }
+
+  .rail { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 0.25rem; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { flex: 0 0 auto; width: min(80vw, 20rem); scroll-snap-align: start; }
+}
+
+@keyframes settle { from { transform: scale(1.07); } to { transform: scale(1); } }
+@keyframes crossfade { 0% { opacity: 0; transform: scale(1); } 6%, 25% { opacity: 1; } 31%, 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes sheen { to { background-position: -220% 0; } }
+@keyframes ken-burns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.14) translate(-1.5%, -1.5%); } }
+@keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes drive { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+@keyframes fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+::view-transition-old(root) { animation: 150ms ease-out both fade-out; }
+::view-transition-new(root) { animation: 260ms ease-out both fade-in; }
+@keyframes fade-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* A marigold thread across the top shows how far down the page you are (where supported). */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 50; height: 3px; transform-origin: left; background: linear-gradient(90deg, var(--color-marigold-400), var(--color-rani-600), var(--color-peacock-500)); animation: grow-x linear both; animation-timeline: scroll(root); }
+  @keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* Keep the end of the page clear of the mobile booking bar. */
+@media (width < 64rem) {
+  body:has(.book-bar) footer { padding-bottom: 5rem; }
+}

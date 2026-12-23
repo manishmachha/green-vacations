@@ -1,0 +1,2 @@
+-- Two reusable home sections that repeat per module: an inspiration gallery and a short "how it works" strip.
+ALTER TABLE cms_sections MODIFY section_type ENUM('hero', 'featured_products', 'trending_destinations', 'popular_tours', 'recommended', 'offers', 'collection', 'categories', 'featured_itineraries', 'promo_banner', 'why_choose_us', 'testimonials', 'how_it_works', 'modules', 'events_spotlight', 'mice_spotlight', 'inspiration', 'module_steps') NOT NULL;

@@ -1,0 +1,113 @@
+<app-page-header [title]="productId() ? 'Edit package' : 'New package'" subtitle="Everything customers see on the package page.">
+  <a routerLink="/admin/products" class="btn-secondary">Back to packages</a>
+</app-page-header>
+
+@if (loading()) {
+  <div class="space-y-4">@for (_ of [1, 2, 3]; track $index) { <app-skeleton class="h-48 w-full " /> }</div>
+} @else if (loadError(); as err) {
+  <app-error-state [message]="err.message" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-6 pb-24">
+    <section class="card space-y-5 p-5 sm:p-6">
+      <h2 class="font-sans text-lg font-semibold">Basics</h2>
+      <app-form-field label="Title" for="title" [required]="true" [control]="form.controls.title"><input id="title" class="input" formControlName="title" /></app-form-field>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <app-form-field label="Destination" for="destination" [required]="true" [control]="form.controls.destinationId">
+          <select id="destination" class="input" formControlName="destinationId">
+            <option [ngValue]="0" disabled>Select a destination</option>
+            @for (d of destinations(); track d.id) { <option [ngValue]="d.id">{{ d.name }}, {{ d.country }}{{ d.isActive ? '' : ' (inactive)' }}</option> }
+          </select>
+        </app-form-field>
+        <app-form-field label="URL slug" for="slug" hint="Leave empty to generate from the title." [control]="form.controls.slug"><input id="slug" class="input" formControlName="slug" placeholder="bali-bliss-ubud" /></app-form-field>
+      </div>
+      <app-form-field label="Short description" for="short" hint="Shown on cards and in search results (max 400 characters)." [control]="form.controls.shortDescription"><textarea id="short" class="input !min-h-20" formControlName="shortDescription"></textarea></app-form-field>
+      <app-form-field label="Detailed description" for="description" hint="Basic HTML is allowed (paragraphs, lists, links)." [control]="form.controls.description"><textarea id="description" class="input !min-h-40 font-mono text-xs" formControlName="description"></textarea></app-form-field>
+    </section>
+
+    <section class="card space-y-5 p-5 sm:p-6">
+      <h2 class="font-sans text-lg font-semibold">Pricing & duration</h2>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <app-form-field label="Price per person (₹)" for="price" [required]="true" [control]="form.controls.price"><input id="price" class="input" type="number" min="1" formControlName="price" /></app-form-field>
+        <app-form-field label="Discounted price (₹)" for="discount" hint="Optional. Must be lower than the price." [control]="form.controls.discountPrice"><input id="discount" class="input" type="number" min="1" formControlName="discountPrice" /></app-form-field>
+        <app-form-field label="Days" for="days" [required]="true" [control]="form.controls.durationDays"><input id="days" class="input" type="number" min="1" formControlName="durationDays" /></app-form-field>
+        <app-form-field label="Nights" for="nights" [required]="true" [control]="form.controls.durationNights"><input id="nights" class="input" type="number" min="0" formControlName="durationNights" /></app-form-field>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-3">
+        <app-form-field label="Holiday type" for="holidayType"><select id="holidayType" class="input" formControlName="holidayType"><option value="domestic">Domestic</option><option value="international">International</option></select></app-form-field>
+        <app-form-field label="Adventure level" for="level"><select id="level" class="input" formControlName="adventureLevel"><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="challenging">Challenging</option></select></app-form-field>
+        <app-form-field label="Tour style" for="tourType"><select id="tourType" class="input" formControlName="tourType"><option value="group">Group tour</option><option value="private">Private tour</option></select></app-form-field>
+      </div>
+    </section>
+
+    <section class="card space-y-5 p-5 sm:p-6">
+      <h2 class="font-sans text-lg font-semibold">Package details</h2>
+      <div class="grid gap-5 lg:grid-cols-3">
+        <app-form-field label="Highlights" for="highlights" hint="One per line."><textarea id="highlights" class="input !min-h-36" formControlName="highlights"></textarea></app-form-field>
+        <app-form-field label="Inclusions" for="inclusions" hint="One per line."><textarea id="inclusions" class="input !min-h-36" formControlName="inclusions"></textarea></app-form-field>
+        <app-form-field label="Exclusions" for="exclusions" hint="One per line."><textarea id="exclusions" class="input !min-h-36" formControlName="exclusions"></textarea></app-form-field>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <app-form-field label="Accommodation" for="accommodation"><textarea id="accommodation" class="input" formControlName="accommodation"></textarea></app-form-field>
+        <app-form-field label="Important travel information" for="travelInfo"><textarea id="travelInfo" class="input" formControlName="travelInfo"></textarea></app-form-field>
+      </div>
+      <p class="text-sm text-muted">The day-wise itinerary is managed under <a routerLink="/admin/itineraries" class="font-medium text-brand-700 hover:underline">Itineraries</a>.</p>
+    </section>
+
+    <section class="card space-y-5 p-5 sm:p-6">
+      <h2 class="font-sans text-lg font-semibold">Images</h2>
+      <app-form-field label="Cover image" hint="Used on cards and as the first image of the page."><app-image-upload formControlName="heroImageUrl" /></app-form-field>
+      <app-form-field label="Cover focal point" for="imageFocal" hint="Part of the photo to keep in view when it is cropped."><select id="imageFocal" class="input max-w-xs" formControlName="imageFocal">
+        <option value="">Centre</option><option value="50% 20%">Top</option><option value="50% 80%">Bottom</option><option value="20% 50%">Left</option><option value="80% 50%">Right</option>
+      </select></app-form-field>
+      <app-form-field label="Gallery"><app-gallery-editor formControlName="images" /></app-form-field>
+    </section>
+
+    <section class="card space-y-5 p-5 sm:p-6">
+      <h2 class="font-sans text-lg font-semibold">Categories, themes & styles</h2>
+      <div>
+        <p class="mb-2 text-sm font-medium text-slate-700">Categories</p>
+        <div class="flex flex-wrap gap-2">
+          @for (c of categoriesOfType('category'); track c.id) {
+            <button type="button" class="chip" [class.chip-active]="form.controls.categoryIds.value.includes(c.id)" [attr.aria-pressed]="form.controls.categoryIds.value.includes(c.id)" (click)="toggleCategory(c.id)">{{ c.name }}</button>
+          } @empty { <span class="text-sm text-muted">No categories yet.</span> }
+        </div>
+      </div>
+      @for (group of [{ type: 'theme', label: 'Travel themes' }, { type: 'style', label: 'Travel styles' }]; track group.type) {
+        <div>
+          <p class="mb-2 text-sm font-medium text-slate-700">{{ group.label }}</p>
+          <div class="flex flex-wrap gap-2">
+            @for (c of categoriesOfType($any(group.type)); track c.id) {
+              <button type="button" class="chip" [class.chip-active]="form.controls.categoryIds.value.includes(c.id)" [attr.aria-pressed]="form.controls.categoryIds.value.includes(c.id)" (click)="toggleCategory(c.id)">{{ c.name }}</button>
+            } @empty { <span class="text-sm text-muted">None yet.</span> }
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="card space-y-5 p-5 sm:p-6">
+      <h2 class="font-sans text-lg font-semibold">Visibility</h2>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <app-form-field label="Status" for="status" hint="Only published products are visible to customers."><select id="status" class="input" formControlName="status"><option value="draft">Draft</option><option value="published">Published</option></select></app-form-field>
+        <app-form-field label="Trending rank" for="rank" hint="Lower numbers appear first." [control]="form.controls.trendingRank"><input id="rank" class="input" type="number" min="1" formControlName="trendingRank" /></app-form-field>
+      </div>
+      <div class="flex flex-wrap gap-x-8 gap-y-3">
+        <label class="flex cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" class="size-4 accent-brand-600" formControlName="isFeatured" /> Featured on home page</label>
+        <label class="flex cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" class="size-4 accent-brand-600" formControlName="isTrending" /> Trending (must be published)</label>
+        <label class="flex cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" class="size-4 accent-brand-600" formControlName="isRecommended" /> Recommended</label>
+      </div>
+    </section>
+
+    <section class="card space-y-5 p-5 sm:p-6">
+      <h2 class="title-sub">Search engines</h2>
+      <app-form-field label="SEO title" for="seoTitle" hint="Leave blank to use the package title."><input id="seoTitle" class="input" formControlName="seoTitle" maxlength="160" /></app-form-field>
+      <app-form-field label="SEO description" for="seoDescription"><textarea id="seoDescription" class="input !min-h-20" formControlName="seoDescription" maxlength="320"></textarea></app-form-field>
+    </section>
+
+    <div class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur lg:left-64">
+      <div class="flex items-center justify-end gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <a routerLink="/admin/products" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary min-w-32" [disabled]="saving()">@if (saving()) { <app-spinner /> } {{ productId() ? 'Save changes' : 'Create product' }}</button>
+      </div>
+    </div>
+  </form>
+}
