@@ -1,5 +1,5 @@
 /**
- * Catalogue atlas: nine destinations in each of thirteen countries, chosen with travellers from India
+ * Catalogue atlas: nine or ten destinations in each of thirteen countries, chosen with travellers from India
  * in mind, plus the focus places at the end (see focus.seed.ts). Each place lists real sights; they drive the generated itineraries and photo captions.
  * Entries marked `existing` already have hand-written packages in the starter content.
  */
@@ -107,6 +107,7 @@ export const ATLAS: AtlasCountry[] = [
       place('Liwa Desert', 'Liwa', 'November to February', 'adventure wellness', 'Towering dunes and desert resorts under open skies.', 'Liwa Oasis|Moreeb Dune|Rub al Khali dunes|Qasr Al Sarab|Liwa desert camel|Liwa dates|Empty Quarter sunset|Liwa fort|Arabian oryx'),
       place('Hatta', 'Hatta', 'October to April', 'hills adventure', 'Turquoise reservoir kayaking in the Hajar mountains.', 'Hatta Dam|Hatta Heritage Village|Hatta mountains|Hatta kayaking|Hajar Mountains Dubai|Hatta Fort|Hatta Wadi Hub|Hatta sign|Hatta hiking trail'),
       place('Yas and Saadiyat', 'Abu Dhabi', 'November to March', 'city beach', 'Theme parks by day, calm island beaches by evening.', 'Yas Marina Circuit|Ferrari World Abu Dhabi|Warner Bros World Abu Dhabi|Yas Waterworld|Saadiyat Island|Abrahamic Family House|Yas Marina|Mangrove National Park Abu Dhabi|Etihad Towers'),
+      place('Ajman', 'Ajman', 'October to April', 'beach heritage', 'Quiet beaches, mangroves and an old fort a short drive from Dubai.', 'Ajman Corniche|Ajman Museum|Ajman beach|Al Zorah mangroves|Sheikh Zayed Mosque Ajman|Ajman dhow yard|Masfout|Ajman souq|Al Murabbaa watchtower'),
     ],
   },
   {
@@ -120,6 +121,7 @@ export const ATLAS: AtlasCountry[] = [
       place('Bern and Emmental', 'Bern', 'May to September', 'heritage food', 'An arcaded old capital and cheese country beyond.', 'Zytglogge Bern|Bern old town Aare|Federal Palace of Switzerland|Bear Park Bern|Emmental landscape|Thun Castle|Oeschinensee|Blausee|Bern rose garden'),
       place('St. Moritz and Engadin', 'St. Moritz', 'June to September and December to March', 'snow hills', 'Turquoise lakes and the Bernina line through the Alps.', 'Lake St. Moritz|Bernina Express viaduct|Landwasser Viaduct|Morteratsch glacier|Lake Sils|Muottas Muragl|Guarda village|Piz Bernina|Swiss National Park'),
       place('Lugano and Ticino', 'Lugano', 'April to October', 'beach heritage food', 'The Italian-speaking south with palms and lakeside piazzas.', 'Lake Lugano|Monte San Salvatore|Monte Bre|Castelgrande Bellinzona|Verzasca valley|Ascona|Gandria|Morcote|Lake Maggiore Locarno'),
+      place('Gstaad', 'Gstaad', 'June to September and December to March', 'snow hills wellness', 'A chalet village with glacier walks and mountain lakes.', 'Gstaad village promenade|Saanen old village|Glacier 3000|Peak Walk by Tissot|Lake Lauenen|Arnensee|Wispile cable car|GoldenPass train to Montreux|Les Diablerets'),
     ],
   },
   {

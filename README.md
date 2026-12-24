@@ -72,7 +72,7 @@ npm run dev:client
 
 The server reads `index.html` once at start, so restart it after `ng build`.
 
-On first start the server applies migrations, creates the Super Admin, and loads starter content once: 123 destinations with eight packages and photos each (Paris, Switzerland, European rail, Turkey, Dubai, Kenya and African safaris lead the Destinations and Holidays pages), Indian celebration, MICE and charter services, pages and gallery. Set `SEED_SAMPLE_DATA=false` to start empty. **Prices and itineraries are illustrative destination photos are hot-linked from Wikimedia Commons (credited in the photo viewer) and other photos from Unsplash; review them before launch.**
+On first start the server applies migrations, creates the Super Admin, and loads starter content once: 125 destinations with eight packages and photos each (Paris, Switzerland, European rail, Turkey, Dubai, Kenya and African safaris lead the Destinations and Holidays pages), Indian celebration, MICE and charter services, pages and gallery. Set `SEED_SAMPLE_DATA=false` to start empty. **Prices and itineraries are illustrative destination photos are hot-linked from Wikimedia Commons (credited in the photo viewer) and other photos from Unsplash; review them before launch.**
 
 ## Environment variables
 

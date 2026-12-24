@@ -5,6 +5,7 @@ import { seedMiceDinnerPhoto, seedStarterContent } from './content.seed';
 import { seedExpansion } from './expansion.seed';
 import { seedStories } from './stories.seed';
 import { seedFocusPlaces } from './focus.seed';
+import { seedExtraPlaces } from './extra-places.seed';
 
 /** Runs on every start; each step is idempotent. */
 export async function runSeeds(): Promise<void> {
@@ -16,6 +17,7 @@ export async function runSeeds(): Promise<void> {
     await seedExpansion();
     await seedStories();
     await seedFocusPlaces();
+    await seedExtraPlaces();
     await seedMiceDinnerPhoto();
   } else {
     logger.info('Starter content seeding is disabled (SEED_SAMPLE_DATA=false)');

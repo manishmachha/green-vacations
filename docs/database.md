@@ -51,13 +51,15 @@ Additive: `destinations` gains `focus_rank`, the order of the places that open t
 One-time seeds run at start, each inside a transaction and recorded in `site_settings`:
 
 - **Starter content** (`starter_content_seeded`).
-- **Catalogue expansion** (`catalogue_v3`): 18 countries, 123 destinations, eight packages and gallery photos each, themes, styles, Indian celebrations and home page blocks.
+- **Catalogue expansion** (`catalogue_v3`): 18 countries, 125 destinations, eight packages and gallery photos each, themes, styles, Indian celebrations and home page blocks.
 
 The expansion adds what is missing, including to a catalogue that an earlier version half filled. It replaces only pictures the seeds placed (Unsplash or Wikimedia addresses), so uploaded pictures are kept. It renames the six country-wide destinations (for example Switzerland to Swiss Grand Circle) only if their names are unchanged. It waits, and logs `Catalogue expansion postponed`, if the photo list in `seeds/content/photos.json` does not cover every destination. Picture addresses are limited to 500 characters by the schema.
 
 A third step (`stories_v1`) adds page information to services, destinations, packages and pages. It writes only where the seeded text is untouched or empty, and runs on each start until the catalogue expansion has completed.
 
 A fourth step (`focus_places_v1`) adds Paris, Europe by Rail, Turkey, an African safari, Masai Mara and Kenya to an expanded catalogue and ranks them, with Switzerland and Dubai, in `destinations.focus_rank`. Ranked places open the Destinations and Holidays pages; change the order under Destinations in the admin portal.
+
+A fifth step (`extra_places_v1`) adds Gstaad and Ajman.
 
 ## Indexes and queries
 

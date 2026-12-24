@@ -79,7 +79,7 @@ import { PageMetaService } from '../../shared/services/page-meta.service';
               <p class="pb-1 text-sm text-muted">{{ group.destinations.length }} {{ group.destinations.length === 1 ? 'place' : 'places' }}</p>
             </div>
             <div class="grid auto-rows-[20rem] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              @for (d of group.destinations; track d.id) { <app-destination-card [destination]="d" /> }
+              @for (d of group.destinations; track d.id; let last = $last) { <app-destination-card [destination]="d" [class]="last ? closingSpan(group.destinations.length) : ''" /> }
             </div>
           </section>
         }
@@ -177,6 +177,11 @@ export class DestinationsComponent {
         this.loading.set(false);
       },
     });
+  }
+
+  /** The last card of a country stretches over what is left of its row. */
+  protected closingSpan(count: number): string {
+    return `${count % 2 ? 'sm:col-span-2' : ''} ${['lg:col-span-1', 'lg:col-span-3', 'lg:col-span-2'][count % 3]}`;
   }
 
   protected pickRegion(region: Region | null): void {

@@ -9,7 +9,7 @@ import { EnquiryFormComponent } from '../../shared/components/enquiry-form.compo
 import { ErrorStateComponent, SkeletonComponent } from '../../shared/components/feedback.components';
 import { LightboxComponent, LightboxItem } from '../../shared/components/lightbox.component';
 import { EnquireBandComponent, JourneyStepsComponent, RibbonComponent, StoryComponent } from '../../shared/components/flourish.components';
-import { MandalaComponent, ToranComponent } from '../../shared/components/motifs.component';
+import { FlightPathComponent, MandalaComponent, ToranComponent } from '../../shared/components/motifs.component';
 import { PageHeroComponent } from '../../shared/components/page-hero.component';
 import { PetalsComponent } from '../../shared/fx/petals.component';
 import { SectionHeadingComponent } from '../../shared/components/section-heading.component';
@@ -21,7 +21,7 @@ import { SERVICE_CONFIG } from './service-config';
 /** Landing page for Events, MICE and Charters: CMS heading, the services, inspiration photos and an enquiry form. */
 @Component({
   selector: 'app-service-landing',
-  imports: [RouterLink, StoryComponent, RibbonComponent, JourneyStepsComponent, EnquireBandComponent, ToranComponent, MandalaComponent, PetalsComponent, PageHeroComponent, SectionHeadingComponent, EnquiryFormComponent, LightboxComponent, ErrorStateComponent, SkeletonComponent, RevealDirective, SrcsetPipe],
+  imports: [RouterLink, StoryComponent, RibbonComponent, JourneyStepsComponent, EnquireBandComponent, ToranComponent, MandalaComponent, FlightPathComponent, PetalsComponent, PageHeroComponent, SectionHeadingComponent, EnquiryFormComponent, LightboxComponent, ErrorStateComponent, SkeletonComponent, RevealDirective, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-hero size="tall" [eyebrow]="page()?.eyebrow || settings().label" [title]="page()?.title || settings().label" [subtitle]="page()?.subtitle || ''" [image]="page()?.heroImageUrl" [focal]="page()?.heroFocal ?? null">
@@ -35,10 +35,7 @@ import { SERVICE_CONFIG } from './service-config';
       @if (module() === 'events') { <app-toran /> <app-petals [density]="18" /> }
       <app-mandala class="absolute -top-28 -right-28 size-96" [class]="module() === 'mice' ? 'text-peacock-500/25' : 'text-rani-600/20'" />
       @if (module() === 'charters') {
-        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" class="pointer-events-none absolute inset-x-0 top-2 h-20 w-full" aria-hidden="true">
-          <path d="M-20 70C220-10 430 90 640 40S1020 0 1220 45" fill="none" stroke="#c2185b" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" />
-          <path d="M-14 0h19L-3-10h5l11 10h7c5 0 5 4 0 4H2L-9 17h-4l9-13h-19l-4 5h-3l3-7-3-7h3Z" fill="#17493f" style="offset-path: path('M-20 70C220-10 430 90 640 40S1020 0 1220 45'); offset-rotate: auto; animation: fly 24s linear infinite" />
-        </svg>
+        <app-flight-path class="absolute inset-x-0 top-2" />
       }
       <div class="section container-page relative">
         <app-section-heading [eyebrow]="settings().label" [title]="settings().listTitle" />

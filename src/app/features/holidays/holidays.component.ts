@@ -46,9 +46,9 @@ function queryFromParams(params: ParamMap): ProductQuery {
 
     <div class="container-page section-tight">
       <app-section-heading eyebrow="Themes" title="What are you in the mood for?" />
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 md:grid-cols-4 lg:grid-cols-6" role="group" aria-label="Theme">
-        <button type="button" class="group relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-brand-800 to-rani-700 px-2 text-center text-white ring-offset-2 transition-[transform,box-shadow] duration-500 ease-spring hover:-translate-y-1 hover:shadow-lift"
-                [class.ring-4]="!filters().theme" [class.ring-marigold-400]="!filters().theme" [attr.aria-pressed]="!filters().theme" (click)="update({ theme: undefined })">
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 md:grid-cols-4 xl:grid-cols-7" role="group" aria-label="Theme">
+        <button type="button" class="group relative flex min-h-16 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-brand-800 to-rani-700 px-2 text-center text-white ring-offset-2 transition-[transform,box-shadow] duration-500 ease-spring hover:-translate-y-1 hover:shadow-lift"
+                [class]="allThemesSpan()" [class.ring-4]="!filters().theme" [class.ring-marigold-400]="!filters().theme" [attr.aria-pressed]="!filters().theme" (click)="update({ theme: undefined })">
           <app-mandala class="absolute -inset-6 text-marigold-200/40" />
           <span class="relative font-display text-base leading-tight sm:text-lg">All themes</span>
         </button>
@@ -162,6 +162,15 @@ export class HolidaysComponent {
   private readonly terms = signal<Category[]>([]);
   protected readonly categories = computed(() => this.terms().filter((t) => t.type === 'category'));
   protected readonly themes = computed(() => this.terms().filter((t) => t.type === 'theme'));
+  /** "All themes" takes whatever the themes leave of a row, so no row is left with a lone tile. */
+  protected readonly allThemesSpan = computed(() => {
+    const count = this.themes().length;
+    return [
+      ['col-span-3', 'col-span-2', 'col-span-1'][count % 3],
+      ['md:col-span-4', 'md:col-span-3', 'md:col-span-2', 'md:col-span-1'][count % 4],
+      ['xl:col-span-7', 'xl:col-span-6', 'xl:col-span-5', 'xl:col-span-4', 'xl:col-span-3', 'xl:col-span-2', 'xl:col-span-1'][count % 7],
+    ].join(' ');
+  });
   protected readonly styles = computed(() => this.terms().filter((t) => t.type === 'style'));
   protected readonly destinations = signal<DestinationIndex[]>([]);
   protected readonly groups = computed(() => {
