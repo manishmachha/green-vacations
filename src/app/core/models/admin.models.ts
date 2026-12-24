@@ -61,7 +61,7 @@ export interface ProductPayload {
 }
 
 export type CategoryPayload = Pick<Category, 'type' | 'name' | 'description' | 'imageUrl' | 'sortOrder' | 'isActive'> & { slug?: string };
-export type DestinationPayload = Pick<Destination, 'name' | 'country' | 'city' | 'shortDescription' | 'description' | 'imageUrl' | 'isFeatured' | 'isTrending' | 'trendingRank' | 'isActive' | 'region' | 'imageFocal' | 'bestTime' | 'sortOrder' | 'seoTitle' | 'seoDescription'> & { slug?: string };
+export type DestinationPayload = Pick<Destination, 'name' | 'country' | 'city' | 'shortDescription' | 'description' | 'imageUrl' | 'isFeatured' | 'isTrending' | 'trendingRank' | 'isActive' | 'region' | 'imageFocal' | 'bestTime' | 'sortOrder' | 'focusRank' | 'seoTitle' | 'seoDescription'> & { slug?: string };
 
 export interface DestinationOption {
   id: number;

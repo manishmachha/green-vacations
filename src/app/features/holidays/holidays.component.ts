@@ -16,7 +16,7 @@ import { SectionHeadingComponent } from '../../shared/components/section-heading
 import { SrcsetPipe } from '../../shared/utils/images';
 import { SeasonFinderComponent } from '../home/season-finder.component';
 import { PageMetaService } from '../../shared/services/page-meta.service';
-import { byCountry } from '../../shared/utils/destinations';
+import { byCountry, focusOrder } from '../../shared/utils/destinations';
 import { SORT_OPTIONS } from '../../shared/utils/labels';
 import { createPagedList } from '../../shared/utils/paged-list';
 
@@ -143,7 +143,7 @@ function queryFromParams(params: ParamMap): ProductQuery {
     @if (destinations().length) {
       <section class="container-page section">
         <app-section-heading eyebrow="Season finder" title="Where will you go?" intro="Pick your month and see where the weather is at its best." />
-        <app-season-finder [destinations]="destinations()" />
+        <app-season-finder [destinations]="destinations()" [focusFirst]="true" />
       </section>
     }
     <app-story [html]="page()?.content" />
@@ -164,11 +164,14 @@ export class HolidaysComponent {
   protected readonly themes = computed(() => this.terms().filter((t) => t.type === 'theme'));
   protected readonly styles = computed(() => this.terms().filter((t) => t.type === 'style'));
   protected readonly destinations = signal<DestinationIndex[]>([]);
-  protected readonly groups = computed(() => byCountry(this.destinations()));
+  protected readonly groups = computed(() => {
+    const order = focusOrder(this.destinations());
+    return byCountry(this.destinations()).sort((a, b) => order(a.country, b.country));
+  });
   protected readonly searchControl = new FormControl('', { nonNullable: true });
   protected readonly regions = [
     { value: 'india', label: 'India' }, { value: 'europe', label: 'Europe' }, { value: 'asia', label: 'Asia' },
-    { value: 'middle_east', label: 'Middle East' }, { value: 'americas', label: 'Americas' },
+    { value: 'middle_east', label: 'Middle East' }, { value: 'africa', label: 'Africa' }, { value: 'americas', label: 'Americas' },
   ];
   protected readonly durations = [
     { value: '', label: 'Any length' }, { value: '1-4', label: 'Up to 4 days' }, { value: '5-7', label: '5 to 7 days' },

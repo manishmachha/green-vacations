@@ -5,6 +5,15 @@ export interface CountryGroup {
   destinations: DestinationIndex[];
 }
 
+const NOT_FOCUS = Number.MAX_SAFE_INTEGER;
+
+/** Countries with a focus place come first in focus order, then India, then the rest alphabetically. */
+export function focusOrder(list: Pick<DestinationIndex, 'country' | 'focusRank'>[]): (a: string, b: string) => number {
+  const ranks = new Map<string, number>();
+  for (const { country, focusRank } of list) ranks.set(country, Math.min(ranks.get(country) ?? NOT_FOCUS, focusRank ?? NOT_FOCUS));
+  return (a, b) => (ranks.get(a) ?? NOT_FOCUS) - (ranks.get(b) ?? NOT_FOCUS) || Number(b === 'India') - Number(a === 'India') || a.localeCompare(b);
+}
+
 /** Groups destinations for pickers: India first, then other countries alphabetically. */
 export function byCountry(list: DestinationIndex[]): CountryGroup[] {
   const groups = new Map<string, DestinationIndex[]>();

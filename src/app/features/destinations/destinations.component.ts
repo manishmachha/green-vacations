@@ -12,7 +12,7 @@ import { ErrorStateComponent, SkeletonComponent } from '../../shared/components/
 import { FestiveCtaComponent, RibbonComponent, StatsBandComponent, StoryComponent } from '../../shared/components/flourish.components';
 import { PageHeroComponent } from '../../shared/components/page-hero.component';
 import { SectionHeadingComponent } from '../../shared/components/section-heading.component';
-import { MONTH_NAMES, monthsIn } from '../../shared/utils/destinations';
+import { MONTH_NAMES, focusOrder, monthsIn } from '../../shared/utils/destinations';
 import { PageMetaService } from '../../shared/services/page-meta.service';
 
 @Component({
@@ -64,6 +64,14 @@ import { PageMetaService } from '../../shared/services/page-meta.service';
           <a routerLink="/plan-my-trip" class="btn-primary mt-6">Plan my trip</a>
         </div>
       } @else {
+        @if (focus().length) {
+          <section class="mb-12" aria-label="Our focus">
+            <app-section-heading eyebrow="Our focus" title="Europe, Dubai and African safaris" intro="Paris, the Swiss Alps, rail journeys, Turkey, Dubai and the game parks of Africa." />
+            <div class="grid auto-rows-[20rem] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              @for (d of focus(); track d.id) { <app-destination-card [destination]="d" /> }
+            </div>
+          </section>
+        }
         @for (group of grouped(); track group.country) {
           <section class="mb-12 last:mb-0" [attr.aria-label]="group.country">
             <div class="mb-4 flex items-end justify-between gap-4">
@@ -95,17 +103,16 @@ export class DestinationsComponent {
   protected readonly region = signal<Region | null>(null);
   protected readonly search = signal('');
   protected readonly country = signal<string | null>(null);
+  private readonly order = computed(() => focusOrder(this.all()));
   protected readonly countries = computed(() =>
-    [...new Set(this.all().filter((d) => !this.region() || d.region === this.region()).map((d) => d.country))].sort(
-      (a, b) => Number(b === 'India') - Number(a === 'India') || a.localeCompare(b),
-    ),
+    [...new Set(this.all().filter((d) => !this.region() || d.region === this.region()).map((d) => d.country))].sort(this.order()),
   );
   protected readonly months = MONTH_NAMES;
   protected readonly month = signal<number | null>(null);
   /** Country names drifting under the opening photograph; each one filters the list. */
   protected readonly ribbon = computed(() =>
     [...new Set(this.all().map((d) => d.country))]
-      .sort((a, b) => Number(b === 'India') - Number(a === 'India') || a.localeCompare(b))
+      .sort(this.order())
       .map((country) => ({ label: country, link: '/destinations', params: { country } })),
   );
   protected readonly regions = computed(() => [...new Set(this.all().map((d) => d.region))]);
@@ -116,9 +123,15 @@ export class DestinationsComponent {
     );
   });
 
+  /** The focus places, shown on their own until the visitor starts narrowing the list. */
+  protected readonly focus = computed(() =>
+    this.region() || this.country() || this.month() !== null || this.search().trim()
+      ? []
+      : this.all().filter((d) => d.focusRank !== null).sort((a, b) => a.focusRank! - b.focusRank!),
+  );
   protected readonly grouped = computed(() =>
     this.countries()
-      .map((country) => ({ country, destinations: this.visible().filter((d) => d.country === country) }))
+      .map((country) => ({ country, destinations: this.visible().filter((d) => d.country === country && !this.focus().includes(d)) }))
       .filter((group) => group.destinations.length),
   );
 

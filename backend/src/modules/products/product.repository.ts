@@ -62,6 +62,14 @@ const SORT_SQL: Record<string, string> = {
   duration: 'p.duration_days ASC, p.id DESC',
 };
 
+/**
+ * Focus places first, one package from each in turn so the opening screen shows all of them,
+ * then everything else in the usual recommended order.
+ */
+const FOCUS_FIRST_SQL = `(d.focus_rank IS NULL),
+  IF(d.focus_rank IS NULL, 0, ROW_NUMBER() OVER (PARTITION BY p.destination_id ORDER BY p.is_recommended DESC, p.is_featured DESC, p.view_count DESC, p.id)),
+  d.focus_rank, ${SORT_SQL['recommended']}`;
+
 const ADMIN_SORT_SQL: Record<string, string> = {
   updated: 'p.updated_at DESC',
   created: 'p.created_at DESC',
@@ -234,7 +242,8 @@ function writeValues(data: ProductWriteData): unknown[] {
 export const productRepository = {
   async findPublished(filters: ProductListFilters, page: PageRequest): Promise<{ rows: ProductCardRow[]; total: number }> {
     const where = buildPublicWhere(filters);
-    const orderBy = SORT_SQL[filters.sort] ?? SORT_SQL['recommended'];
+    const sort = SORT_SQL[filters.sort] ? filters.sort : 'recommended';
+    const orderBy = filters.focusFirst && sort === 'recommended' ? FOCUS_FIRST_SQL : SORT_SQL[sort];
     const count = await queryOne<{ total: number }>(db, `SELECT COUNT(*) AS total ${CARD_FROM} ${where.sql}`, where.params);
     const rows = await db.query<ProductCardRow>(
       `SELECT ${CARD_COLUMNS} ${CARD_FROM} ${where.sql} ORDER BY ${orderBy} LIMIT ? OFFSET ?`,

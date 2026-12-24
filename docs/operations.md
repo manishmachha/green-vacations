@@ -13,6 +13,7 @@ Admin portal at `/admin`.
 | Contact details, social links, announcement bar, **show prices** | Content & settings, Site settings |
 | Destinations, packages, day-by-day itineraries, categories, themes, styles, offers | Holidays group |
 | Event, MICE and charter services and their photos | Events, MICE, Charters |
+| Which places open Destinations and Holidays | Holidays group, Destinations, "Focus order" (1 is first; blank for other places) |
 | Gallery photos and categories; uploaded files | Gallery, Media files |
 | Video moments and video banners | Paste an `.mp4` address as the video or banner image; files in `public/videos` are served from `/videos/...` |
 | Enquiries, booking requests, reviews | Requests group |

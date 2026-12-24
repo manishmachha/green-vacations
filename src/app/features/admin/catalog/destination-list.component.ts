@@ -83,6 +83,7 @@ import { SearchInputComponent } from '../components/search-input.component';
           </select></app-form-field>
           <app-form-field label="Best time to visit" for="bestTime"><input id="bestTime" class="input" formControlName="bestTime" maxlength="120" /></app-form-field>
           <app-form-field label="Order" for="sortOrder" hint="Lower numbers first."><input id="sortOrder" class="input" type="number" min="0" formControlName="sortOrder" /></app-form-field>
+          <app-form-field label="Focus order" for="focusRank" hint="1 is first on Destinations and Holidays. Leave blank for other places."><input id="focusRank" class="input" type="number" min="1" formControlName="focusRank" /></app-form-field>
           <app-form-field label="SEO title" for="d-seo-title" hint="Leave blank to use the name."><input id="d-seo-title" class="input" formControlName="seoTitle" maxlength="160" /></app-form-field>
           <app-form-field label="SEO description" for="d-seo-desc"><input id="d-seo-desc" class="input" formControlName="seoDescription" maxlength="320" /></app-form-field>
         </div>
@@ -131,6 +132,7 @@ export class DestinationListComponent {
     imageFocal: [''],
     bestTime: [''],
     sortOrder: [0],
+    focusRank: [null as number | null],
     seoTitle: [''],
     seoDescription: [''],
   });
@@ -153,6 +155,7 @@ export class DestinationListComponent {
       imageFocal: destination?.imageFocal ?? '',
       bestTime: destination?.bestTime ?? '',
       sortOrder: destination?.sortOrder ?? 0,
+      focusRank: destination?.focusRank ?? null,
       seoTitle: destination?.seoTitle ?? '',
       seoDescription: destination?.seoDescription ?? '',
     });
@@ -168,7 +171,7 @@ export class DestinationListComponent {
     const id = this.editing()?.id;
     this.saving.set(true);
     this.admin
-      .saveDestination({ ...value, imageFocal: value.imageFocal || null, bestTime: value.bestTime.trim() || null, sortOrder: Number(value.sortOrder) || 0, seoTitle: value.seoTitle.trim() || null, seoDescription: value.seoDescription.trim() || null, city: value.city.trim() || null, description: value.description.trim() || null, trendingRank: value.isTrending ? value.trendingRank || null : null }, id)
+      .saveDestination({ ...value, imageFocal: value.imageFocal || null, bestTime: value.bestTime.trim() || null, sortOrder: Number(value.sortOrder) || 0, focusRank: Number(value.focusRank) || null, seoTitle: value.seoTitle.trim() || null, seoDescription: value.seoDescription.trim() || null, city: value.city.trim() || null, description: value.description.trim() || null, trendingRank: value.isTrending ? value.trendingRank || null : null }, id)
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => {

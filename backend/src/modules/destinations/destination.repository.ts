@@ -6,7 +6,7 @@ import { DestinationDto, DestinationFilters, DestinationIndexDto } from './desti
 /** Package count, review average and starting price come from one grouped pass over published packages. */
 const SELECT_WITH_COUNT = `
   SELECT d.id, d.name, d.slug, d.country, d.city, d.region, d.short_description, d.description, d.image_url, d.image_focal, d.best_time,
-         d.sort_order, d.seo_title, d.seo_description, d.is_featured, d.is_trending, d.trending_rank, d.is_active, d.created_at, d.updated_at,
+         d.sort_order, d.focus_rank, d.seo_title, d.seo_description, d.is_featured, d.is_trending, d.trending_rank, d.is_active, d.created_at, d.updated_at,
          COALESCE(s.product_count, 0) AS product_count, COALESCE(s.rating, 0) AS rating, COALESCE(s.review_count, 0) AS review_count, s.min_price
     FROM destinations d
     LEFT JOIN (
@@ -74,11 +74,11 @@ export const destinationRepository = {
   async insert(body: DestinationBody, slug: string): Promise<number> {
     const result = await db.execute(
       `INSERT INTO destinations (name, slug, country, city, short_description, description, image_url, is_featured, is_trending, trending_rank, is_active,
-         region, image_focal, best_time, sort_order, seo_title, seo_description)
+         region, image_focal, best_time, sort_order, focus_rank, seo_title, seo_description)
        VALUES (?)`,
       [[body.name, slug, body.country, body.city, body.shortDescription, body.description, body.imageUrl,
         Number(body.isFeatured), Number(body.isTrending), body.trendingRank, Number(body.isActive),
-        body.region, body.imageFocal, body.bestTime, body.sortOrder, body.seoTitle, body.seoDescription]],
+        body.region, body.imageFocal, body.bestTime, body.sortOrder, body.focusRank, body.seoTitle, body.seoDescription]],
     );
     return result.insertId;
   },
@@ -87,10 +87,10 @@ export const destinationRepository = {
     await db.execute(
       `UPDATE destinations SET name = ?, slug = ?, country = ?, city = ?, short_description = ?, description = ?, image_url = ?,
               is_featured = ?, is_trending = ?, trending_rank = ?, is_active = ?, region = ?, image_focal = ?, best_time = ?,
-              sort_order = ?, seo_title = ?, seo_description = ? WHERE id = ?`,
+              sort_order = ?, focus_rank = ?, seo_title = ?, seo_description = ? WHERE id = ?`,
       [body.name, slug, body.country, body.city, body.shortDescription, body.description, body.imageUrl,
        Number(body.isFeatured), Number(body.isTrending), body.trendingRank, Number(body.isActive),
-       body.region, body.imageFocal, body.bestTime, body.sortOrder, body.seoTitle, body.seoDescription, id],
+       body.region, body.imageFocal, body.bestTime, body.sortOrder, body.focusRank, body.seoTitle, body.seoDescription, id],
     );
   },
 
@@ -106,7 +106,7 @@ export const destinationRepository = {
   /** Every active destination in brief, for pickers, the season finder and the moving strip. */
   async listIndex(): Promise<DestinationIndexDto[]> {
     return db.query<DestinationIndexDto>(
-      `SELECT d.id, d.name, d.slug, d.country, d.region, d.image_url, d.best_time, d.is_featured, d.is_trending,
+      `SELECT d.id, d.name, d.slug, d.country, d.region, d.image_url, d.best_time, d.is_featured, d.is_trending, d.focus_rank,
               (SELECT COUNT(*) FROM products p WHERE p.destination_id = d.id AND p.status = 'published') AS product_count
          FROM destinations d WHERE d.is_active = 1
         ORDER BY (d.country = 'India') DESC, d.country, d.sort_order, d.name`,

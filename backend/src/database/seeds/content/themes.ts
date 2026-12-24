@@ -32,6 +32,7 @@ export const TERMS: Term[] = [
   term('theme', 'Island Escapes', 'Ferries, reefs and barefoot evenings.', 'Andaman Islands'),
   term('theme', 'City Lights', 'Skylines, shopping and nights out.', 'Tokyo'),
   term('theme', 'Adventure Sports', 'Treks, rafting, ziplines and more.', 'Ras Al Khaimah'),
+  term('theme', 'Rail Journeys', 'Scenic lines and fast trains, with the view as part of the trip.', 'Europe by Rail'),
   term('style', 'Luxury', 'Top-category stays and private touring.', 'Amalfi Coast'),
   term('style', 'Premium Comfort', 'Four-star stays with well-paced days.', 'Lucerne'),
   term('style', 'Smart Budget', 'Good-value stays and shared sightseeing.', 'Bangkok'),
@@ -45,7 +46,7 @@ export const TERMS: Term[] = [
 export const TAG_THEMES: Record<AtlasTag, string> = {
   beach: 'Beaches', hills: 'Hills and Valleys', snow: 'Snow', heritage: 'Heritage and Forts', spiritual: 'Temples and Spiritual',
   wildlife: 'Wildlife and Safari', food: 'Food Trails', wellness: 'Wellness and Ayurveda', island: 'Island Escapes', city: 'City Lights',
-  adventure: 'Adventure Sports',
+  adventure: 'Adventure Sports', rail: 'Rail Journeys',
 };
 
 export interface PackageShape {

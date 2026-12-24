@@ -79,7 +79,7 @@ export interface Category {
   productCount: number;
 }
 
-export type DestinationIndex = Pick<Destination, 'id' | 'name' | 'slug' | 'country' | 'region' | 'imageUrl' | 'bestTime' | 'isFeatured' | 'isTrending' | 'productCount'>;
+export type DestinationIndex = Pick<Destination, 'id' | 'name' | 'slug' | 'country' | 'region' | 'imageUrl' | 'bestTime' | 'isFeatured' | 'isTrending' | 'focusRank' | 'productCount'>;
 
 export interface Destination {
   id: number;
@@ -99,6 +99,8 @@ export interface Destination {
   imageFocal: string | null;
   bestTime: string | null;
   sortOrder: number;
+  /** Set on the places the company leads with; lowest first. */
+  focusRank: number | null;
   seoTitle: string | null;
   seoDescription: string | null;
   rating: number;

@@ -43,6 +43,8 @@ import { SrcsetPipe } from '../../shared/utils/images';
 })
 export class SeasonFinderComponent {
   readonly destinations = input.required<DestinationIndex[]>();
+  /** Puts the focus places at the front of each month. */
+  readonly focusFirst = input(false);
 
   /** Places already pictured elsewhere on the page. */
   readonly exclude = input<number[]>([]);
@@ -62,7 +64,7 @@ export class SeasonFinderComponent {
     const scope = this.scope();
     return this.destinations()
       .filter((d) => monthsIn(d.bestTime).includes(month) && (scope === 'all' || (d.country === 'India') === (scope === 'india')))
-      .sort((a, b) => ((a.id * 7) % 31) - ((b.id * 7) % 31));
+      .sort((a, b) => (this.focusFirst() ? (a.focusRank ?? 10000) - (b.focusRank ?? 10000) : 0) || ((a.id * 7) % 31) - ((b.id * 7) % 31));
   });
   protected readonly shown = computed(() => {
     const hidden = new Set(this.exclude());

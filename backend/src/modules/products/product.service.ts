@@ -65,7 +65,7 @@ export const productService = {
     if (!(await siteSettings.showPrices())) {
       filters = { ...filters, minPrice: undefined, maxPrice: undefined, sort: filters.sort.startsWith('price_') ? 'recommended' : filters.sort };
     }
-    const { rows, total } = await productRepository.findPublished(filters, page);
+    const { rows, total } = await productRepository.findPublished({ ...filters, focusFirst: true }, page);
     // Search history powers personalisation; only the first page counts as a deliberate search.
     if (userId && filters.search && page.page === 1) {
       await activityRepository.record(userId, 'search', { searchQuery: filters.search.slice(0, 200) });

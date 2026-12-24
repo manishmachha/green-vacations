@@ -23,7 +23,7 @@ const FEATURED = new Set(['Goa', 'Kashmir', 'Bangkok', 'Ubud Bali']);
 const TRENDING: Record<string, number> = { Goa: 2, Kashmir: 3, Bangkok: 3, 'Ubud Bali': 5, Phuket: 7, 'Abu Dhabi': 8, Pokhara: 9, Ella: 10 };
 
 /**
- * Grows the starter catalogue: nine destinations in thirteen countries, eight packages and eight
+ * Grows the starter catalogue: every destination in the atlas, eight packages and eight
  * photos for each, holiday themes and styles, Indian celebrations and the newer home page blocks.
  * Runs once. It only adds what is missing and only replaces pictures the seeds placed, so edits made
  * in the admin portal are kept, and it can finish a catalogue that an earlier version half filled.
@@ -52,7 +52,7 @@ export async function seedExpansion(): Promise<void> {
   logger.info('Catalogue expansion ready');
 }
 
-async function seedTerms(tx: Executor): Promise<Map<string, number>> {
+export async function seedTerms(tx: Executor): Promise<Map<string, number>> {
   const ids = new Map<string, number>();
   for (const row of await tx.query<{ id: number; name: string }>('SELECT id, name FROM categories')) ids.set(row.name, row.id);
   for (const [order, item] of TERMS.entries()) {
@@ -98,6 +98,14 @@ function shapesFor(place: AtlasPlace, destinationId: number): PackageShape[] {
   return keys.map((key) => SHAPES.find((shape) => shape.key === key)!);
 }
 
+/** Rail holidays move by train, so the wording about drivers and private vehicles does not fit. */
+const isRail = (place: AtlasPlace) => place.tags.includes('rail');
+const RAIL_FLAVOUR = [
+  'Settle into your reserved seat and watch the country go by.',
+  'Time between trains to walk, eat and look around.',
+  'Arrive in the centre of town and stroll to your stay.',
+];
+
 function itinerary(place: AtlasPlace, shape: PackageShape, offset: number): [string, string][] {
   const sight = (i: number) => place.sights[(offset + i) % place.sights.length];
   const days: [string, string][] = [[`Arrive in ${place.city}`, `Welcome to ${place.city} and transfer to your stay. Settle in, with an easy first look around if time allows.`]];
@@ -105,16 +113,18 @@ function itinerary(place: AtlasPlace, shape: PackageShape, offset: number): [str
   for (let day = 1; day < shape.days - 1; day++) {
     const first = sight(cursor++);
     const second = shape.days <= 5 ? sight(cursor++) : null;
-    days.push([first, `Visit ${first}${second ? `, then continue to ${second}` : ''}. ${shape.flavour[(day - 1) % shape.flavour.length]}`]);
+    const flavour = isRail(place) ? RAIL_FLAVOUR : shape.flavour;
+    const visit = isRail(place) ? 'Today’s journey: ' : 'Visit ';
+    days.push([first, `${visit}${first}${second ? `, then continue to ${second}` : ''}. ${flavour[(day - 1) % flavour.length]}`]);
   }
   days.push(['Departure', 'Breakfast, a little last-minute shopping if time permits, and transfer for your onward journey.']);
   return days;
 }
 
-async function seedDestinations(tx: Executor, terms: Map<string, number>): Promise<void> {
+export async function seedDestinations(tx: Executor, terms: Map<string, number>, countries: AtlasCountry[] = ATLAS): Promise<void> {
   const destinationsCategory = await queryOne<{ id: number }>(tx, `SELECT id FROM gallery_categories WHERE slug = 'destinations'`);
   let order = 0;
-  for (const country of ATLAS) {
+  for (const country of countries) {
     for (const [index, place] of country.places.entries()) {
       order++;
       const slug = slugify(place.name);
@@ -168,7 +178,8 @@ async function seedPackages(
     if (taken.has(slug)) continue;
     taken.add(slug);
 
-    const offset = (position * 2) % place.sights.length;
+    // Rail sights are listed as a route from the arrival city, so every rail package follows it from the start.
+    const offset = isRail(place) ? 0 : (position * 2) % place.sights.length;
     const sights = [0, 1, 2].map((i) => place.sights[(offset + i) % place.sights.length]);
     const price = Math.round((country.perDay * shape.days * shape.multiplier) / 500) * 500;
     const sale = (destination.id + position) % 7 === 0 ? Math.round((price * 0.92) / 500) * 500 : null;
@@ -184,7 +195,8 @@ async function seedPackages(
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', UTC_TIMESTAMP() - INTERVAL ? MINUTE)`,
       [title, slug, destination.id, summary, description, shape.days, shape.days - 1, price, sale,
        country.country === 'India' ? 'domestic' : 'international', shape.level, shape.tourType, JSON.stringify([...sights, shape.highlight]),
-       JSON.stringify(inclusions(where, sketch)), JSON.stringify(exclusions(where)), shape.stay, info,
+       JSON.stringify(inclusions(where, sketch).map((line) =>
+         isRail(place) && /Private vehicle|Sightseeing by coach/.test(line) ? 'Rail tickets and seat reservations for the journeys listed' : line)), JSON.stringify(exclusions(where)), shape.stay, info,
        60 + ((destination.id * 31 + position * 577) % 40_000)],
     );
     const productId = product.insertId;

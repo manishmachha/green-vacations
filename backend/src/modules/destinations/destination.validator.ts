@@ -26,6 +26,7 @@ export const destinationBodySchema = z.object({
   imageFocal: optionalText(20),
   bestTime: optionalText(120),
   sortOrder: z.number().int().min(0).max(100000).default(0),
+  focusRank: z.number().int().min(1).max(9999).nullish().transform((value) => value ?? null),
   seoTitle: optionalText(160),
   seoDescription: optionalText(320),
 });

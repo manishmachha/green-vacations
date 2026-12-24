@@ -11,6 +11,7 @@ export interface DestinationDto {
   imageFocal: string | null;
   bestTime: string | null;
   sortOrder: number;
+  focusRank: number | null;
   seoTitle: string | null;
   seoDescription: string | null;
   rating: number;
@@ -37,4 +38,4 @@ export interface DestinationFilters {
   pageSize?: number;
 }
 
-export type DestinationIndexDto = Pick<DestinationDto, 'id' | 'name' | 'slug' | 'country' | 'region' | 'imageUrl' | 'bestTime' | 'isFeatured' | 'isTrending' | 'productCount'>;
+export type DestinationIndexDto = Pick<DestinationDto, 'id' | 'name' | 'slug' | 'country' | 'region' | 'imageUrl' | 'bestTime' | 'isFeatured' | 'isTrending' | 'focusRank' | 'productCount'>;

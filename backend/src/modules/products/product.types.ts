@@ -135,6 +135,8 @@ export interface ProductListFilters {
   hasOffer?: boolean;
   featured?: boolean;
   trending?: boolean;
+  /** Recommended order only: the focus places open the list, taking turns. */
+  focusFirst?: boolean;
   sort: string;
   page?: number;
   pageSize?: number;

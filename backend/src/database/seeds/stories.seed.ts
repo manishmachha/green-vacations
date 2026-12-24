@@ -92,7 +92,7 @@ function placeHtml(original: string, name: string, place: AtlasPlace, country: s
   ].join('');
 }
 
-async function placeStories(tx: Executor): Promise<void> {
+export async function placeStories(tx: Executor): Promise<void> {
   const starter = new Set([...INDIA, ...EUROPE, ...WORLD].map((destination) => destination.description));
   // Country-wide places are listed in the atlas under the country's name and shown as "… Grand Tour".
   const places = new Map(ATLAS.flatMap((country) => country.places.map((place) => [SPECIAL_NAMES[place.name] ?? place.name, { place, country: country.country }] as const)));

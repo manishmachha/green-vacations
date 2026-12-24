@@ -1,9 +1,9 @@
 /**
  * Catalogue atlas: nine destinations in each of thirteen countries, chosen with travellers from India
- * in mind. Each place lists real sights; they drive the generated itineraries and photo captions.
+ * in mind, plus the focus places at the end (see focus.seed.ts). Each place lists real sights; they drive the generated itineraries and photo captions.
  * Entries marked `existing` already have hand-written packages in the starter content.
  */
-export type AtlasTag = 'heritage' | 'beach' | 'hills' | 'snow' | 'spiritual' | 'wildlife' | 'city' | 'island' | 'adventure' | 'food' | 'wellness';
+export type AtlasTag = 'heritage' | 'beach' | 'hills' | 'snow' | 'spiritual' | 'wildlife' | 'city' | 'island' | 'adventure' | 'food' | 'wellness' | 'rail';
 
 export interface AtlasPlace {
   name: string;
@@ -17,7 +17,7 @@ export interface AtlasPlace {
 
 export interface AtlasCountry {
   country: string;
-  region: 'india' | 'europe' | 'asia' | 'middle_east' | 'americas';
+  region: 'india' | 'europe' | 'asia' | 'middle_east' | 'americas' | 'africa';
   /** Indicative land cost per person per day on twin sharing, in rupees. */
   perDay: number;
   places: AtlasPlace[];
@@ -198,6 +198,32 @@ export const ATLAS: AtlasCountry[] = [
       place('Chicago', 'Chicago', 'May to October', 'city food', 'Architecture river cruises and lakefront parks.', 'Cloud Gate|Chicago River skyline|Willis Tower Skydeck|Navy Pier|Millennium Park|Buckingham Fountain|Magnificent Mile|Chicago Theatre|Lake Michigan Chicago skyline'),
       place('Hawaii', 'Honolulu', 'April to June and September to November', 'island beach adventure', 'Volcanoes, reef lagoons and Pacific sunsets.', 'Waikiki Beach|Diamond Head|Na Pali Coast|Hanauma Bay|Haleakala sunrise|Hawaii Volcanoes National Park|Lanikai Beach|Waimea Canyon|Road to Hana'),
       place('Yellowstone and the Rockies', 'Jackson', 'June to September', 'wildlife adventure hills', 'Geysers, bison and jagged Teton peaks.', 'Old Faithful|Grand Prismatic Spring|Grand Teton|Bison Yellowstone|Lower Yellowstone Falls|Mammoth Hot Springs|Moraine Park Rocky Mountain|Maroon Bells|Jackson Lake'),
+    ],
+  },
+  {
+    country: 'France', region: 'europe', perDay: 24000, places: [
+      place('Paris', 'Paris', 'April to June and September to October', 'city heritage food', 'The Eiffel Tower, the Louvre and long evenings by the Seine.', 'Eiffel Tower|Louvre Museum|Arc de Triomphe|Notre-Dame cathedral|Sacre-Coeur and Montmartre|Seine river cruise|Palace of Versailles|Champs-Elysees|Musee d’Orsay'),
+    ],
+  },
+  {
+    country: 'Europe', region: 'europe', perDay: 27000, places: [
+      place('Europe by Rail', 'Paris', 'April to October and December', 'rail city heritage', 'Scenic trains and fast lines linking Europe’s great cities and Alpine passes.', 'TGV from Paris to Switzerland|GoldenPass panoramic line|Glacier Express|Bernina Express|Italy by Frecciarossa|Austria by Railjet|Semmering mountain railway|Rhine Valley by train|Eurostar to London'),
+    ],
+  },
+  {
+    country: 'Turkey', region: 'europe', perDay: 14000, places: [
+      place('Turkey Grand Tour', 'Istanbul', 'April to June and September to November', 'heritage city food adventure', 'Istanbul, the balloons of Cappadocia, Pamukkale and the ancient city of Ephesus.', 'Hagia Sophia|Blue Mosque|Topkapi Palace|Bosphorus cruise|Cappadocia hot air balloons|Goreme fairy chimneys|Pamukkale terraces|Ephesus|Antalya old town'),
+    ],
+  },
+  {
+    country: 'Africa', region: 'africa', perDay: 32000, places: [
+      place('African Safari', 'Arusha', 'June to October and January to February', 'wildlife adventure', 'Game drives across Tanzania’s Serengeti and the Ngorongoro Crater.', 'Serengeti National Park|Ngorongoro Crater|Tarangire National Park|Lake Manyara|Serengeti lion country|Serengeti cheetah plains|Great Migration|Mount Kilimanjaro views|Maasai village visit'),
+    ],
+  },
+  {
+    country: 'Kenya', region: 'africa', perDay: 24000, places: [
+      place('Masai Mara', 'Nairobi', 'July to October and January to February', 'wildlife adventure', 'Big cats, open savannah and, from July, the wildebeest migration.', 'Masai Mara game drive|Masai Mara lions|Mara River|Maasai village|Masai Mara balloon safari|Masai Mara elephants|Masai Mara cheetahs|Masai Mara giraffes|Masai Mara sunset drive'),
+      place('Kenya Grand Tour', 'Nairobi', 'June to October and January to March', 'wildlife heritage beach', 'Rift Valley lakes, Amboseli’s elephants and the coast at Diani.', 'Nairobi National Park|Giraffe Centre Nairobi|Lake Nakuru|Amboseli National Park|Lake Naivasha|Tsavo East National Park|Samburu National Reserve|Diani Beach|Fort Jesus Mombasa'),
     ],
   },
 ];
