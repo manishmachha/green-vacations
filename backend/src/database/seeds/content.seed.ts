@@ -13,6 +13,27 @@ import { DestinationSeed, PackageSeed } from './content/types';
 const SEEDED_FLAG = 'starter_content_seeded';
 export const DESTINATIONS: DestinationSeed[] = [...INDIA, ...EUROPE, ...WORLD];
 
+const MICE_DINNER_FLAG = 'mice_dinner_photo_v1';
+
+/**
+ * A fourth photograph for "For inspiration" on the MICE page, which fills its row of four. Added once,
+ * to new and existing databases alike, so it stays deleted if an administrator removes it.
+ */
+export async function seedMiceDinnerPhoto(): Promise<void> {
+  if (await queryOne(db, 'SELECT setting_key FROM site_settings WHERE setting_key = ?', [MICE_DINNER_FLAG])) return;
+  // Only extends the starter gallery; a gallery of the company's own photographs is left alone.
+  const last = await queryOne<{ sortOrder: number }>(
+    db, `SELECT sort_order AS sortOrder FROM showcase_items WHERE module = 'mice' AND image_url LIKE 'https://images.unsplash.com/%' ORDER BY sort_order DESC LIMIT 1`);
+  if (!last) return;
+
+  await withTransaction(async (tx) => {
+    await tx.execute('INSERT INTO showcase_items (module, title, image_url, sort_order) VALUES (?, ?, ?, ?)', [
+      'mice', 'Awards dinner', photo('1768508950719-4d76978fdf44', 1200), last.sortOrder + 1,
+    ]);
+    await tx.execute('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?)', [MICE_DINNER_FLAG, '1']);
+  });
+}
+
 /**
  * Loads the starter website content exactly once, into an empty database. The flag means
  * content an administrator later deletes is never recreated on restart. No reviews,
